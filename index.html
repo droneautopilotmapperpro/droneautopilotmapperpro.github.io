@@ -1688,7 +1688,22 @@
     .section { break-inside: avoid-page; }
   }
 
-  /* === AWWWARDS / FWA V2: FIGHTER-JET AVIONICS HUD & FULL KINETIC MOTION LAYER === */
+  /* === AWWWARDS / FWA V3: ZERO-OVERLAP WEBVIEW + HARDWARE GYRO + FIGHTER HUD === */
+  :root {
+    --gyro-rx: 0deg;
+    --gyro-ry: 0deg;
+    --gx: 50%;
+    --gy: 50%;
+  }
+  html, body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  main.container {
+    overflow-x: clip;
+    padding-top: 26px;
+    padding-bottom: 84px;
+  }
   body::before {
     content: "";
     position: fixed;
@@ -1701,6 +1716,80 @@
     background-size: 56px 56px;
     mask-image: radial-gradient(circle at 50% 35%, rgba(0,0,0,0.88), transparent 82%);
     -webkit-mask-image: radial-gradient(circle at 50% 35%, rgba(0,0,0,0.88), transparent 82%);
+  }
+
+  /* Smart Collapsible Topbar & Docked Avionics Attitude Micro-Strip */
+  .topbar {
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), padding 0.2s ease;
+  }
+  .topbar.topbar-hidden {
+    transform: translateY(-108%);
+  }
+  .topbar-avionics-strip {
+    flex: 1 1 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 10px;
+    margin-top: 2px;
+    border-radius: 8px;
+    background: rgba(6, 12, 26, 0.85);
+    border: 1px solid rgba(0, 229, 255, 0.28);
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-secondary);
+    overflow: hidden;
+  }
+  .tba-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .mini-horizon-box {
+    position: relative;
+    width: 34px;
+    height: 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 229, 255, 0.52);
+    background: rgba(0, 229, 255, 0.08);
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mini-horizon-line {
+    width: 24px;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--cyan), var(--success));
+    box-shadow: 0 0 8px rgba(0, 229, 255, 0.85);
+    transform: rotate(0deg) translateY(0px);
+    transition: transform 0.08s linear;
+  }
+  .tba-pill {
+    color: var(--cyan);
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .tba-gyro-btn {
+    background: rgba(139, 92, 246, 0.16);
+    border: 1px solid rgba(139, 92, 246, 0.45);
+    color: #DDD6FE;
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tba-gyro-btn.live {
+    border-color: rgba(34, 197, 94, 0.65);
+    background: rgba(34, 197, 94, 0.16);
+    color: #86EFAC;
   }
 
   /* Cinematic Fighter-Jet Boot Ignition Curtain */
@@ -1761,20 +1850,20 @@
     position: relative;
     z-index: 2;
     text-align: center;
-    padding: 28px 32px;
+    padding: 24px 26px;
     border: 1px solid rgba(0, 229, 255, 0.38);
     border-radius: 18px;
-    background: rgba(5, 8, 17, 0.82);
+    background: rgba(5, 8, 17, 0.86);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     box-shadow: 0 0 60px rgba(0, 229, 255, 0.22), inset 0 0 28px rgba(139, 92, 246, 0.16);
-    width: min(92vw, 440px);
+    width: min(92vw, 430px);
   }
   .boot-reticle {
     position: relative;
-    width: 170px;
-    height: 170px;
-    margin: 0 auto 12px;
+    width: 156px;
+    height: 156px;
+    margin: 0 auto 10px;
     display: grid;
     place-items: center;
   }
@@ -1795,11 +1884,11 @@
   }
   .boot-emblem {
     position: absolute;
-    bottom: 16px;
+    bottom: 14px;
     font-family: var(--mono);
     font-weight: 900;
-    font-size: 13px;
-    letter-spacing: 0.24em;
+    font-size: 12px;
+    letter-spacing: 0.22em;
     color: var(--cyan);
     text-shadow: 0 0 14px rgba(0, 229, 255, 0.85);
   }
@@ -1807,7 +1896,7 @@
     font-family: var(--mono);
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     color: #E2E8F0;
     margin-bottom: 10px;
     min-height: 18px;
@@ -1836,144 +1925,127 @@
     justify-content: space-between;
   }
 
-  /* === FIGHTER-JET AVIONICS COCKPIT HUD OVERLAY === */
+  /* === FIGHTER-JET AVIONICS COCKPIT HUD OVERLAY (NON-BLOCKING & DESKTOP SAFE) === */
   .fighter-hud {
     position: fixed;
     inset: 0;
     z-index: 950;
     pointer-events: none;
     overflow: hidden;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.28s ease;
   }
-  html[data-hud-mode="off"] .fighter-hud { opacity: 0 !important; visibility: hidden; }
+  html[data-hud-mode="off"] .fighter-hud { opacity: 0 !important; visibility: hidden; display: none !important; }
   html[data-hud-mode="minimal"] .fhud-center-horizon,
-  html[data-hud-mode="minimal"] .fhud-tape { opacity: 0 !important; }
+  html[data-hud-mode="minimal"] .fhud-tape,
+  html[data-hud-mode="minimal"] .fhud-compass-box { display: none !important; }
+  html.okto-compact .fighter-hud { display: none !important; }
 
   .fhud-compass-box {
     position: absolute;
-    top: 60px;
+    top: 82px;
     left: 50%;
     transform: translateX(-50%);
-    width: min(360px, 76vw);
-    height: 44px;
-    background: rgba(4, 9, 20, 0.62);
+    width: 310px;
+    height: 36px;
+    background: rgba(4, 9, 20, 0.68);
     border: 1px solid rgba(0, 229, 255, 0.34);
-    border-top: none;
-    border-radius: 0 0 12px 12px;
+    border-radius: 10px;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42), 0 0 16px rgba(0, 229, 255, 0.12);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    opacity: 0.78;
   }
   #fhudCompassCanvas {
     width: 100%;
-    height: 24px;
+    height: 18px;
     display: block;
   }
   .fhud-hdg-pill {
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 9px;
     font-weight: 800;
     letter-spacing: 0.1em;
     color: #38BDF8;
-    background: rgba(0, 229, 255, 0.12);
-    border: 1px solid rgba(0, 229, 255, 0.48);
-    padding: 1px 8px;
-    border-radius: 4px;
-    margin-bottom: 2px;
-    text-shadow: 0 0 8px rgba(0, 229, 255, 0.7);
+    line-height: 1.1;
+    padding-top: 2px;
   }
 
   .fhud-tape {
     position: absolute;
-    top: 50%;
+    top: 52%;
     transform: translateY(-50%);
-    width: 64px;
-    height: 228px;
-    background: rgba(5, 10, 22, 0.42);
+    width: 58px;
+    height: 214px;
+    background: rgba(5, 10, 22, 0.48);
     border: 1px solid rgba(34, 197, 94, 0.3);
     border-radius: 8px;
-    display: flex;
+    display: none;
     flex-direction: column;
     justify-content: space-between;
-    padding: 6px;
+    padding: 6px 4px;
     font-family: var(--mono);
     overflow: hidden;
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
-    transition: opacity 0.25s ease;
+  }
+  @media (min-width: 1420px) and (min-height: 681px) {
+    .fhud-tape { display: flex; }
   }
   .fhud-tape.left { left: 10px; border-left: 2px solid rgba(0, 229, 255, 0.65); }
   .fhud-tape.right { right: 10px; border-right: 2px solid rgba(34, 197, 94, 0.65); }
-  .fhud-tape-lbl {
-    font-size: 8.5px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: rgba(148, 163, 184, 0.9);
-    text-align: center;
-  }
+  .fhud-tape-lbl { font-size: 8px; font-weight: 800; letter-spacing: 0.06em; color: rgba(148, 163, 184, 0.9); text-align: center; }
   .fhud-tape-ticks {
     flex: 1;
-    position: relative;
     margin: 4px 0;
-    background-image: repeating-linear-gradient(
-      to bottom,
-      rgba(0, 229, 255, 0.42) 0 1px,
-      transparent 1px 14px
-    );
+    background-image: repeating-linear-gradient(to bottom, rgba(0, 229, 255, 0.42) 0 1px, transparent 1px 14px);
     opacity: 0.72;
-    transition: background-position-y 0.12s linear;
   }
   .fhud-tape.right .fhud-tape-ticks {
-    background-image: repeating-linear-gradient(
-      to bottom,
-      rgba(34, 197, 94, 0.45) 0 1px,
-      transparent 1px 14px
-    );
+    background-image: repeating-linear-gradient(to bottom, rgba(34, 197, 94, 0.45) 0 1px, transparent 1px 14px);
   }
   .fhud-tape-val {
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 900;
     color: var(--cyan);
     background: rgba(0, 229, 255, 0.14);
-    border: 1px solid rgba(0, 229, 255, 0.55);
+    border: 1px solid rgba(0, 229, 255, 0.5);
     border-radius: 4px;
     text-align: center;
-    padding: 2px 3px;
+    padding: 2px;
   }
   .fhud-tape.right .fhud-tape-val {
     color: #86EFAC;
     background: rgba(34, 197, 94, 0.14);
-    border-color: rgba(34, 197, 94, 0.55);
+    border-color: rgba(34, 197, 94, 0.5);
   }
 
   .fhud-center-horizon {
     position: absolute;
     left: 50%;
     top: 52%;
-    width: min(360px, 68vw);
+    width: min(360px, 64vw);
     height: 190px;
     transform: translate(-50%, -50%);
-    opacity: 0.24;
-    transition: opacity 0.25s ease;
+    opacity: 0.15;
     will-change: transform;
   }
 
   .fhud-corner {
     position: fixed;
-    width: 22px;
-    height: 22px;
-    border: 2px solid rgba(0, 229, 255, 0.52);
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(0, 229, 255, 0.44);
     pointer-events: none;
   }
-  .fhud-corner.tl { top: 64px; left: 10px; border-right: none; border-bottom: none; }
-  .fhud-corner.tr { top: 64px; right: 10px; border-left: none; border-bottom: none; border-color: rgba(139, 92, 246, 0.58); }
-  .fhud-corner.bl { bottom: 14px; left: 10px; border-right: none; border-top: none; border-color: rgba(139, 92, 246, 0.58); }
-  .fhud-corner.br { bottom: 14px; right: 10px; border-left: none; border-top: none; }
+  .fhud-corner.tl { top: 82px; left: 10px; border-right: none; border-bottom: none; }
+  .fhud-corner.tr { top: 82px; right: 10px; border-left: none; border-bottom: none; border-color: rgba(139, 92, 246, 0.52); }
+  .fhud-corner.bl { bottom: 12px; left: 10px; border-right: none; border-top: none; border-color: rgba(139, 92, 246, 0.52); }
+  .fhud-corner.br { bottom: 12px; right: 10px; border-left: none; border-top: none; }
 
   .fhud-status-bar {
     position: fixed;
@@ -1982,27 +2054,33 @@
     transform: translateX(-50%);
     z-index: 951;
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 9.5px;
     font-weight: 800;
     letter-spacing: 0.08em;
     color: #86EFAC;
     background: rgba(5, 9, 20, 0.84);
-    border: 1px solid rgba(34, 197, 94, 0.48);
+    border: 1px solid rgba(34, 197, 94, 0.45);
     padding: 4px 12px;
     border-radius: 999px;
     white-space: nowrap;
-    max-width: 92vw;
+    max-width: 44vw;
     overflow: hidden;
     text-overflow: ellipsis;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
     transition: all 0.22s ease;
+    display: none;
+  }
+  @media (min-width: 1120px) and (min-height: 681px) {
+    .fhud-status-bar { display: block; }
   }
   .fhud-status-bar.flyby-active {
+    display: block !important;
+    max-width: 88vw;
     color: #FEF08A;
     border-color: var(--gold);
-    background: rgba(25, 16, 4, 0.92);
-    box-shadow: 0 0 26px rgba(245, 183, 49, 0.65);
-    transform: translateX(-50%) scale(1.05);
+    background: rgba(25, 16, 4, 0.94);
+    box-shadow: 0 0 26px rgba(245, 183, 49, 0.72);
+    transform: translateX(-50%) scale(1.04);
   }
   body.flyby-shock {
     animation: jetShockPulse 0.45s cubic-bezier(0.22, 1, 0.36, 1);
@@ -2013,22 +2091,95 @@
     100% { filter: brightness(1); }
   }
 
-  /* Hero Compass Azimuth Control Bar */
-  .hero-azimuth-bar {
+  /* === ZERO-COLLISION BGM POD (BOTTOM-LEFT) + BACK TO TOP (BOTTOM-RIGHT) === */
+  .bgm-pod {
+    position: fixed !important;
+    left: 10px !important;
+    right: auto !important;
+    bottom: 10px !important;
+    z-index: 990 !important;
+    padding: 7px 10px !important;
+    max-width: min(300px, calc(100vw - 88px));
+    transition: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bgm-min-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(19, 29, 52, 0.92);
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .bgm-pod.minimized {
+    padding: 6px 9px !important;
+    gap: 6px !important;
+    border-radius: 999px !important;
+    max-width: none;
+  }
+  .bgm-pod.minimized .bgm-meta,
+  .bgm-pod.minimized .bgm-vol,
+  .bgm-pod.minimized #bgmMuteBtn {
+    display: none !important;
+  }
+  .top-float-btn {
+    position: fixed !important;
+    right: 10px !important;
+    left: auto !important;
+    bottom: 10px !important;
+    z-index: 990 !important;
+    padding: 7px 11px !important;
+    font-size: 11px !important;
+  }
+
+  /* Strict Compact / Android WebView Zero-Overlap Overrides */
+  @media (max-width: 1023px), (max-height: 680px) {
+    .fighter-hud { display: none !important; }
+    .fhud-compass-box, .fhud-tape, .fhud-corner, .fhud-center-horizon { display: none !important; }
+    main.container { padding: 10px 10px 72px; }
+    .section { padding: 14px 12px; border-radius: 12px; }
+    .qr-showcase { grid-template-columns: 1fr; padding: 14px; gap: 12px; }
+    .qr-frame-wrap { max-width: 164px; margin: 0 auto; }
+    .topbar { padding: 7px 10px; gap: 6px; }
+    .brand-title { font-size: 13px; }
+    .brand-sub { font-size: 10px; }
+    .hud-btn { padding: 5px 8px; font-size: 11px; }
+    .hero { padding: 14px; }
+    .hero-kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    .bilingual-grid { grid-template-columns: 1fr !important; display: block !important; }
+    .bilingual-grid .lang-box + .lang-box { margin-top: 10px; }
+  }
+
+  /* Hardware Gyroscope Spatial Tilt & Specular Foil */
+  .hero-stage, .qr-showcase {
+    transform: perspective(1000px) rotateX(var(--gyro-rx)) rotateY(var(--gyro-ry));
+    transition: transform 0.14s ease-out;
+  }
+  .hero-azimuth-bar, .hero-gyro-bar {
     margin-top: 8px;
     padding: 8px 10px;
-    background: rgba(11, 18, 34, 0.88);
+    background: rgba(11, 18, 34, 0.9);
     border: 1px solid rgba(0, 229, 255, 0.32);
     border-radius: 9px;
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
+  .hero-gyro-bar {
+    border-color: rgba(139, 92, 246, 0.42);
+    background: linear-gradient(135deg, rgba(16, 22, 46, 0.92), rgba(22, 14, 42, 0.92));
+  }
   .hero-az-top {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
     font-family: var(--mono);
     font-size: 10.5px;
     color: var(--text-primary);
@@ -2041,17 +2192,27 @@
     padding: 2px 7px;
     border-radius: 999px;
   }
+  .hero-az-badge.cyan {
+    color: var(--cyan);
+    background: rgba(0, 229, 255, 0.14);
+    border-color: rgba(0, 229, 255, 0.42);
+  }
   .hero-az-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
   }
   .hero-az-row input[type="range"] {
     flex: 1;
-    min-width: 120px;
+    min-width: 110px;
     accent-color: var(--cyan);
     cursor: pointer;
+  }
+  .hero-gyro-hint {
+    font-size: 10.5px;
+    color: var(--text-secondary);
+    line-height: 1.4;
   }
 
   /* Continuous Holographic Marquee Ticker */
@@ -2091,13 +2252,13 @@
     100% { transform: translate3d(-50%, 0, 0); }
   }
 
-  /* Flagship Step-by-Step HOW TO USE Interactive Wizard */
+  /* Flagship Step-by-Step HOW TO USE Interactive Wizard + Feature Encyclopedia */
   .howto-wizard {
     margin-top: 16px;
     background: linear-gradient(155deg, rgba(15, 23, 43, 0.96), rgba(9, 14, 28, 0.98));
     border: 1px solid rgba(0, 229, 255, 0.4);
     border-radius: 16px;
-    padding: 16px;
+    padding: 14px;
     box-shadow: 0 18px 46px rgba(0,0,0,0.45), inset 0 0 32px rgba(0,229,255,0.06);
     position: relative;
     overflow: hidden;
@@ -2116,18 +2277,13 @@
     box-shadow: 0 0 12px rgba(0, 229, 255, 0.8);
     transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .howto-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-bottom: 14px;
-  }
+  .howto-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
   .howto-tab-btn {
     background: var(--bg-elevated);
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
     border-radius: 9px;
-    padding: 7px 11px;
+    padding: 6px 10px;
     font-family: var(--mono);
     font-size: 11px;
     font-weight: 800;
@@ -2173,10 +2329,7 @@
     border: 1px solid rgba(0, 229, 255, 0.45);
     color: var(--cyan);
   }
-  .howto-actions-list {
-    margin: 10px 0 0;
-    padding-left: 18px;
-  }
+  .howto-actions-list { margin: 10px 0 0; padding-left: 18px; }
   .howto-actions-list li { margin-bottom: 6px; }
   .howto-tip-box {
     margin-top: 12px;
@@ -2224,10 +2377,65 @@
     margin-bottom: 3px;
   }
 
-  /* Holographic Pointer-Tracked Glare (--mx / --my) & 3D Depth */
-  .card, .skill-card, .hero-kpi-card, .tk-item {
-    --mx: 50%;
-    --my: 50%;
+  /* Complete Feature Encyclopedia Grid */
+  .feat-encyclopedia-head {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px dashed rgba(0, 229, 255, 0.32);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .feat-card {
+    background: rgba(12, 19, 38, 0.94);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    border-top: 3px solid var(--cyan);
+    border-radius: 12px;
+    padding: 13px 14px;
+    transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.25s ease;
+  }
+  .feat-card[data-accent="purple"] { border-top-color: var(--purple); }
+  .feat-card[data-accent="gold"] { border-top-color: var(--gold); }
+  .feat-card[data-accent="green"] { border-top-color: var(--success); }
+  .feat-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--cyan);
+    box-shadow: 0 12px 28px rgba(0, 229, 255, 0.15);
+  }
+  .feat-card.hidden-feat { display: none !important; }
+  .feat-kicker {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--cyan);
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+  .feat-card h4 { margin: 0 0 8px; font-size: 14px; color: #F8FAFC; }
+  .feat-card p { margin: 0 0 6px; font-size: 12.2px; color: #CBD5E1; line-height: 1.5; }
+  .feat-howto-pill {
+    margin-top: 6px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(0, 229, 255, 0.06);
+    border: 1px solid rgba(0, 229, 255, 0.22);
+    font-size: 11.6px;
+    color: #E2E8F0;
+    line-height: 1.48;
+  }
+
+  /* Holographic Pointer & Gyro Tracked Glare (--mx/--my + --gx/--gy) */
+  .card, .skill-card, .hero-kpi-card, .tk-item, .feat-card {
+    --mx: var(--gx, 50%);
+    --my: var(--gy, 50%);
     position: relative;
     overflow: hidden;
     transform-style: preserve-3d;
@@ -2236,7 +2444,7 @@
       border-color 0.24s ease,
       box-shadow 0.28s ease;
   }
-  .card::after, .skill-card::after, .hero-kpi-card::after, .tk-item::after {
+  .card::after, .skill-card::after, .hero-kpi-card::after, .tk-item::after, .feat-card::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -2246,24 +2454,22 @@
     background: radial-gradient(240px circle at var(--mx) var(--my), rgba(0, 229, 255, 0.16), rgba(139, 92, 246, 0.08) 42%, transparent 72%);
     transition: opacity 0.24s ease;
   }
-  .card:hover::after, .skill-card:hover::after, .hero-kpi-card:hover::after, .tk-item:hover::after {
-    opacity: 1;
-  }
-  .skill-card:hover, .hero-kpi-card:hover {
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48), 0 0 22px rgba(0, 229, 255, 0.16);
+  .card:hover::after, .skill-card:hover::after, .hero-kpi-card:hover::after, .tk-item:hover::after, .feat-card:hover::after,
+  html.gyro-live .skill-card::after, html.gyro-live .hero-kpi-card::after {
+    opacity: 0.72;
   }
 
   /* Aperture Reveal & Laser Sweep for Sections */
   .reveal-ready .reveal {
     opacity: 0;
-    transform: translateY(26px) scale(0.984);
-    filter: blur(5px);
-    clip-path: inset(0 0 14% 0 round 16px);
+    transform: translateY(24px) scale(0.985);
+    filter: blur(4px);
+    clip-path: inset(0 0 12% 0 round 16px);
     transition:
-      opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-      filter 0.65s ease,
-      clip-path 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.6s ease,
+      clip-path 0.75s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .reveal-ready .reveal.in-view {
     opacity: 1;
@@ -2286,15 +2492,15 @@
   }
   .section.reveal.in-view::before { transform: scaleX(1); }
 
-  /* Staggered Card Cascade inside Sections */
+  /* Staggered Card Cascade */
   .reveal-ready .section .skill-card,
   .reveal-ready .section .tk-item,
   .reveal-ready .section .card {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(14px);
     transition:
-      opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
       border-color 0.24s ease,
       box-shadow 0.28s ease;
     transition-delay: var(--stagger, 0ms);
@@ -2307,103 +2513,52 @@
   }
 
   /* Custom Avionics Target Cursor (Desktop Fine Pointers Only) */
-  .okto-cursor-dot,
-  .okto-cursor-ring {
-    position: fixed;
-    top: 0;
-    left: 0;
-    pointer-events: none;
-    z-index: 9400;
-    opacity: 0;
+  .okto-cursor-dot, .okto-cursor-ring {
+    position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9400; opacity: 0;
     transition: opacity 0.22s ease;
   }
   .okto-cursor-dot {
-    width: 6px;
-    height: 6px;
-    margin: -3px 0 0 -3px;
-    border-radius: 50%;
-    background: var(--cyan);
-    box-shadow: 0 0 12px var(--cyan);
+    width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
+    background: var(--cyan); box-shadow: 0 0 12px var(--cyan);
   }
   .okto-cursor-ring {
-    width: 32px;
-    height: 32px;
-    margin: -16px 0 0 -16px;
-    border: 1.5px solid rgba(0, 229, 255, 0.72);
-    border-radius: 50%;
-    transition:
-      opacity 0.22s ease,
-      width 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-      height 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-      margin 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.18s ease,
-      border-radius 0.18s ease;
+    width: 32px; height: 32px; margin: -16px 0 0 -16px;
+    border: 1.5px solid rgba(0, 229, 255, 0.72); border-radius: 50%;
+    transition: opacity 0.22s ease, width 0.18s ease, height 0.18s ease, margin 0.18s ease, border-color 0.18s ease, border-radius 0.18s ease;
   }
   .okto-cursor-ring.active, .okto-cursor-dot.active { opacity: 1; }
   .okto-cursor-ring.locked {
-    width: 44px;
-    height: 44px;
-    margin: -22px 0 0 -22px;
-    border-color: var(--gold);
-    border-radius: 8px;
+    width: 44px; height: 44px; margin: -22px 0 0 -22px;
+    border-color: var(--gold); border-radius: 8px;
     box-shadow: 0 0 20px rgba(245, 183, 49, 0.45);
   }
-  .okto-cursor-ring.pressed {
-    width: 22px;
-    height: 22px;
-    margin: -11px 0 0 -11px;
-    border-color: var(--purple);
-  }
+  .okto-cursor-ring.pressed { width: 22px; height: 22px; margin: -11px 0 0 -11px; border-color: var(--purple); }
 
-  /* Holographic Scan Flash on Language Switch */
+  /* Holographic Scan Flash */
   .okto-lang-flash {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 9300;
-    opacity: 0;
+    position: fixed; inset: 0; pointer-events: none; z-index: 9300; opacity: 0;
     background: linear-gradient(105deg, transparent 22%, rgba(0, 229, 255, 0.22) 48%, rgba(139, 92, 246, 0.22) 52%, transparent 78%);
     transform: translateX(-110%);
   }
-  .okto-lang-flash.sweep {
-    animation: langHoloSweep 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
+  .okto-lang-flash.sweep { animation: langHoloSweep 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   @keyframes langHoloSweep {
     0% { opacity: 0.9; transform: translateX(-100%); }
     50% { opacity: 1; }
     100% { opacity: 0; transform: translateX(100%); }
   }
 
-  /* Progress Telemetry Percentage Pill & Glow Spark */
+  /* Progress Telemetry Percentage Pill */
   .read-progress-fill { position: relative; }
   .read-spark {
-    position: absolute;
-    right: -2px;
-    top: 50%;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    transform: translateY(-50%);
-    background: #FFFFFF;
+    position: absolute; right: -2px; top: 50%; width: 8px; height: 8px; border-radius: 50%;
+    transform: translateY(-50%); background: #FFFFFF;
     box-shadow: 0 0 12px 2px var(--cyan), 0 0 20px 4px var(--purple);
   }
   .read-pct-pill {
-    position: fixed;
-    top: 8px;
-    left: 50%;
-    transform: translateX(-50%) translateY(-10px);
-    z-index: 1210;
-    font-family: var(--mono);
-    font-size: 9.5px;
-    font-weight: 800;
-    letter-spacing: 0.1em;
-    color: var(--cyan);
-    background: rgba(5, 8, 17, 0.88);
-    border: 1px solid rgba(0, 229, 255, 0.42);
-    padding: 2px 8px;
-    border-radius: 999px;
-    pointer-events: none;
-    opacity: 0;
+    position: fixed; top: 6px; left: 50%; transform: translateX(-50%) translateY(-10px); z-index: 1210;
+    font-family: var(--mono); font-size: 9px; font-weight: 800; letter-spacing: 0.1em; color: var(--cyan);
+    background: rgba(5, 8, 17, 0.88); border: 1px solid rgba(0, 229, 255, 0.42);
+    padding: 1px 7px; border-radius: 999px; pointer-events: none; opacity: 0;
     transition: opacity 0.25s ease, transform 0.25s ease;
   }
   .read-pct-pill.show { opacity: 0.92; transform: translateX(-50%) translateY(0); }
@@ -2412,47 +2567,29 @@
   .toc-nav a { position: relative; transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
   .toc-nav a.toc-active {
     background: linear-gradient(135deg, rgba(0, 229, 255, 0.24), rgba(139, 92, 246, 0.28)) !important;
-    border-color: var(--cyan) !important;
-    color: #FFFFFF !important;
-    box-shadow: 0 0 16px rgba(0, 229, 255, 0.32);
-    transform: translateY(-1px);
+    border-color: var(--cyan) !important; color: #FFFFFF !important;
+    box-shadow: 0 0 16px rgba(0, 229, 255, 0.32); transform: translateY(-1px);
   }
 
-  /* Morphing Ink Bars for Lab Tabs & HUD Cockpit Rail */
+  /* Morphing Ink Bars */
   .lab-tabs, .hud-rail-btns { position: relative; }
   .lab-ink-bar, .hud-ink-bar {
-    position: absolute;
-    left: 0;
-    top: 0;
-    border-radius: 8px;
+    position: absolute; left: 0; top: 0; border-radius: 8px;
     background: linear-gradient(135deg, rgba(0, 229, 255, 0.24), rgba(139, 92, 246, 0.32));
     border: 1px solid rgba(0, 229, 255, 0.72);
     box-shadow: 0 0 18px rgba(0, 229, 255, 0.28);
-    pointer-events: none;
-    z-index: 0;
-    transition:
-      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-      width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-      height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.2s ease;
-    opacity: 0;
+    pointer-events: none; z-index: 0; opacity: 0;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
   }
   .lab-tab-btn, .hud-rail-btn { position: relative; z-index: 1; }
   .lab-tab-btn.active.ink-ready, .hud-rail-btn.active.ink-ready {
-    background: transparent !important;
-    box-shadow: none !important;
-    color: #FFFFFF;
+    background: transparent !important; box-shadow: none !important; color: #FFFFFF;
   }
 
-  /* QR Security Laser Scanner Sweep */
+  /* QR Security Laser */
   .qr-card-frame { position: relative; overflow: hidden; }
   .qr-laser-line {
-    position: absolute;
-    left: 6px;
-    right: 6px;
-    height: 2px;
-    z-index: 3;
-    pointer-events: none;
+    position: absolute; left: 6px; right: 6px; height: 2px; z-index: 3; pointer-events: none;
     background: linear-gradient(90deg, transparent, var(--cyan), #FFFFFF, var(--cyan), transparent);
     box-shadow: 0 0 14px 2px rgba(0, 229, 255, 0.85);
     animation: qrLaserScan 3.4s ease-in-out infinite;
@@ -2464,20 +2601,13 @@
 
   /* Before/After Direct Canvas Drag Handle Cursor */
   .geo-ba-wrap { cursor: ew-resize; touch-action: none; user-select: none; }
-  .geo-ba-wrap.dragging .geo-ba-divider {
-    background: #FFFFFF;
-    box-shadow: 0 0 18px rgba(245, 183, 49, 0.95);
-  }
+  .geo-ba-wrap.dragging .geo-ba-divider { background: #FFFFFF; box-shadow: 0 0 18px rgba(245, 183, 49, 0.95); }
 
-  /* Hall of Fame Interactive Celebration Sparks */
+  /* Hall of Fame Sparks */
   #donorSpotlight { position: relative; overflow: hidden; }
   .hall-spark-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
   .hall-spark {
-    position: absolute;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    pointer-events: none;
+    position: absolute; width: 6px; height: 6px; border-radius: 50%; pointer-events: none;
     animation: sparkBurst 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   }
   @keyframes sparkBurst {
@@ -2493,9 +2623,7 @@
   /* Tactile Neon Shockwave Ripple */
   .okto-ripple-host { position: relative; overflow: hidden; }
   .okto-ripple {
-    position: absolute;
-    border-radius: 50%;
-    pointer-events: none;
+    position: absolute; border-radius: 50%; pointer-events: none;
     background: radial-gradient(circle, rgba(0, 229, 255, 0.45) 0%, rgba(139, 92, 246, 0.2) 55%, transparent 72%);
     transform: translate(-50%, -50%) scale(0);
     animation: rippleWave 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -2505,10 +2633,6 @@
     100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
   }
 
-  @media (max-width: 900px) {
-    .fhud-tape, .fhud-center-horizon { opacity: 0 !important; }
-    .fhud-compass-box { width: min(290px, 84vw); height: 38px; top: 56px; }
-  }
   @media (max-width: 720px) {
     .read-pct-pill { display: none; }
     .okto-cursor-dot, .okto-cursor-ring { display: none !important; }
@@ -2519,21 +2643,18 @@
       display: none !important;
       animation: none !important;
     }
+    .hero-stage, .qr-showcase { transform: none !important; }
     .reveal-ready .reveal,
     .reveal-ready .section .skill-card,
     .reveal-ready .section .tk-item,
     .reveal-ready .section .card {
-      opacity: 1 !important;
-      filter: none !important;
-      clip-path: none !important;
-      transform: none !important;
-      transition: none !important;
+      opacity: 1 !important; filter: none !important; clip-path: none !important; transform: none !important; transition: none !important;
     }
   }
   @media print {
     .okto-boot-curtain, .okto-cursor-dot, .okto-cursor-ring, .okto-lang-flash,
     .qr-laser-line, .read-pct-pill, .hud-ink-bar, .lab-ink-bar, .hall-spark-layer,
-    .fighter-hud, .okto-marquee-bar {
+    .fighter-hud, .okto-marquee-bar, .topbar-avionics-strip, .hero-gyro-bar {
       display: none !important;
     }
     .howto-panel { display: block !important; margin-bottom: 14px; }
@@ -2623,7 +2744,7 @@
     <span class="brand-badge">OKTO V.9.18</span>
     <div>
       <div class="brand-title">OKTO Drone Mapper &amp; GeoTag Pro</div>
-      <div class="brand-sub">Interactive Guide &amp; HUD (ID + EN) // MSDK V5 + V4 + Gen-X 20 + 50 Toolkit + Android 17</div>
+      <div class="brand-sub">Interactive Guide &amp; HUD (ID + EN) // MSDK V5 + V4 + Gen-X 20 + 60 Toolkit + Android 17</div>
     </div>
   </div>
   <div class="toolbar-actions">
@@ -2631,9 +2752,18 @@
     <button class="hud-btn" id="btnLangEn" onclick="setLangMode('en')">🇬🇧 EN</button>
     <button class="hud-btn active" id="btnLangDual" onclick="setLangMode('dual')">🌐 Dual</button>
     <button class="hud-btn active" id="btnToggleJetHud" onclick="cycleFighterHud()" title="Cycle Fighter-Jet HUD (Full / Minimal / Off)">🎯 HUD</button>
+    <button class="hud-btn active" id="btnGyroSensor" onclick="toggleGyroSensor()" title="Toggle / Calibrate Phone Hardware Gyroscope">📡 GYRO</button>
     <button class="hud-btn" id="btnScrambleFlyby" onclick="triggerJetFlyby()" title="Launch Supersonic Fighter Jet Escort Flyby">✈️ FLYBY</button>
     <button class="hud-btn" id="topBgmBtn" onclick="toggleBgmPlayback()" title="Toggle Background Music (bgm.mp3)">🎵 BGM</button>
     <button class="hud-btn gold" onclick="window.print()">🖨️ PDF</button>
+  </div>
+  <div class="topbar-avionics-strip no-print" id="topbarAvionicsStrip">
+    <div class="tba-left">
+      <div class="mini-horizon-box" title="Live Artificial Horizon"><div class="mini-horizon-line" id="miniHorizonLine"></div></div>
+      <span class="tba-pill" id="miniHdgVal">HDG 090°</span>
+      <button class="tba-gyro-btn" id="topbarGyroStat" onclick="recalibrateGyro()" title="Tap to zero-calibrate phone gyro">🛰️ 3D +0°</button>
+    </div>
+    <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">V.9.18 &bull; 39 DRONES &bull; 20 GEN-X &bull; 60 TOOLS</span>
   </div>
 </header>
 
@@ -2663,17 +2793,17 @@
     <div class="qr-pitch">
       <div class="live-tag"><span class="live-dot"></span> OFFICIAL PORTAL • OKTO DRONE MAPPER &amp; GEOTAG PRO V.9.18 (API 36 READY)</div>
       <h2>
-        <span class="lang-id-inline">Pusat Fitur Lengkap: Autopilot Mapping, Foto GeoTag Pro, Gen-X 20 &amp; Toolkit 50</span>
-        <span class="lang-en-inline">All-In-One Platform: Autopilot Mapping, GeoTag Photo Studio, Gen-X 20 &amp; 50 Field Toolkit</span>
+        <span class="lang-id-inline">Pusat Fitur Lengkap: Autopilot Mapping, Foto GeoTag Pro, Gen-X 20 &amp; Toolkit 60</span>
+        <span class="lang-en-inline">All-In-One Platform: Autopilot Mapping, GeoTag Photo Studio, Gen-X 20 &amp; 60 Field Toolkit</span>
       </h2>
       <div class="bilingual-grid">
         <div class="lang-box lang-id">
           <span class="lang-tag id">Bahasa Indonesia</span>
-          Scan <strong>QR Okto</strong> di samping untuk akses cepat aplikasi Play Store / APK <strong>Okto Drone Mapper &amp; GeoTag Pro (MSDK V5)</strong>, <strong>Okto Mapper Old (MSDK V4)</strong>, dukungan teknis &amp; donasi pengembangan. Versi <strong>V.9.18</strong> hadir dengan <strong>Panduan Cara Pakai Lengkap</strong>, <strong>GeoTag Photo &amp; Kavling Pro</strong>, <strong>Gen-X 20 Studio</strong>, <strong>50 Toolkit Lapangan</strong>, <strong>Bahasa ID/EN menyeluruh</strong>, serta pengaman <strong>0 iklan saat drone terbang</strong>.
+          Scan <strong>QR Okto</strong> di samping untuk akses cepat aplikasi Play Store / APK <strong>Okto Drone Mapper &amp; GeoTag Pro (MSDK V5)</strong>, <strong>Okto Mapper Old (MSDK V4)</strong>, dukungan teknis &amp; donasi pengembangan. Versi <strong>V.9.18</strong> hadir dengan <strong>Panduan Cara Pakai Lengkap</strong>, <strong>GeoTag Photo &amp; Kavling Pro</strong>, <strong>Gen-X 20 Studio</strong>, <strong>60 Toolkit &amp; COGO Survey</strong>, <strong>Bahasa ID/EN menyeluruh</strong>, serta pengaman <strong>0 iklan saat drone terbang</strong>.
         </div>
         <div class="lang-box lang-en">
           <span class="lang-tag en">English</span>
-          Scan the official <strong>Okto QR Code</strong> for direct Play Store / APK access for <strong>Okto Drone Mapper &amp; GeoTag Pro (MSDK V5)</strong> &amp; <strong>Okto Mapper Old (MSDK V4)</strong>. Release <strong>V.9.18</strong> unites <strong>Complete How-To-Use Guide</strong>, <strong>GeoTag Photo &amp; Land Parcel Pro</strong>, <strong>20 Gen-X Studio Engines</strong>, <strong>50 Field Pro Tools</strong>, <strong>Full ID/EN Switching</strong> and <strong>Strict Zero-Ads Flight Safety</strong>.
+          Scan the official <strong>Okto QR Code</strong> for direct Play Store / APK access for <strong>Okto Drone Mapper &amp; GeoTag Pro (MSDK V5)</strong> &amp; <strong>Okto Mapper Old (MSDK V4)</strong>. Release <strong>V.9.18</strong> unites <strong>Complete How-To-Use Guide</strong>, <strong>GeoTag Photo &amp; Land Parcel Pro</strong>, <strong>20 Gen-X Studio Engines</strong>, <strong>60 Field &amp; COGO Tools</strong>, <strong>Full ID/EN Switching</strong> and <strong>Strict Zero-Ads Flight Safety</strong>.
         </div>
       </div>
       <div class="qr-actions no-print">
@@ -2681,7 +2811,7 @@
         <a class="hud-btn" href="#sec-geotag" style="text-decoration:none; border-color:rgba(0,229,255,0.55); color:var(--cyan);">📷 <span class="lang-id-inline">GeoTag &amp; Kavling</span><span class="lang-en-inline">GeoTag Studio</span></a>
         <a class="hud-btn gold" href="#sec-howto" style="text-decoration:none;">🚀 <span class="lang-id-inline">Cara Pakai</span><span class="lang-en-inline">How To Use</span></a>
         <a class="hud-btn" href="#sec-genx" style="text-decoration:none; border-color:rgba(139,92,246,0.55); color:#DDD6FE;">✨ Gen-X 20</a>
-        <a class="hud-btn" href="#sec-toolkit50" style="text-decoration:none; border-color:rgba(34,197,94,0.55); color:#86EFAC;">🛠️ 50 Toolkit</a>
+        <a class="hud-btn" href="#sec-toolkit50" style="text-decoration:none; border-color:rgba(34,197,94,0.55); color:#86EFAC;">🛠️ 60 Toolkit</a>
         <a class="hud-btn" href="#proLab" style="text-decoration:none;">🧪 Live Lab</a>
         <a class="hud-btn gold" href="#sec-drones" style="text-decoration:none;">🛸 39 Drones</a>
       </div>
@@ -2714,7 +2844,7 @@
     <a href="#sec-geotag" style="border-color:rgba(0,229,255,0.45);color:var(--cyan);">📷 04. GeoTag &amp; Kavling Pro</a>
     <a href="#sec-cockpit">05. 9-Tab HUD Cockpit</a>
     <a href="#sec-genx" style="border-color:rgba(139,92,246,0.45);color:#DDD6FE;">✨ 06. Gen-X 20 Studio</a>
-    <a href="#sec-toolkit50" style="border-color:rgba(34,197,94,0.45);color:#86EFAC;">🛠️ 07. 50 Field Toolkit</a>
+    <a href="#sec-toolkit50" style="border-color:rgba(34,197,94,0.45);color:#86EFAC;">🛠️ 07. 60 Field &amp; COGO Toolkit</a>
     <a href="#sec-planning">08. Grid &amp; Live GPS</a>
     <a href="#sec-dem">09. GeoTIFF DEM</a>
     <a href="#sec-flight">10. 3-Tier Flight &amp; STA</a>
@@ -2777,6 +2907,17 @@
             <button class="hero-mode-btn" style="border-color:rgba(245,183,49,0.6);color:var(--gold);" onclick="triggerJetFlyby()">✈️ Jet Escort</button>
           </div>
         </div>
+        <div class="hero-gyro-bar no-print" id="heroGyroBar">
+          <div class="hero-az-top">
+            <span>📡 HARDWARE GYRO &amp; MOTION</span>
+            <span class="hero-az-badge cyan" id="heroGyroReadout">3D SWAY / TILT • R +0° / P +0°</span>
+          </div>
+          <div class="hero-az-row">
+            <button class="hero-mode-btn" onclick="recalibrateGyro()">⊕ Zero Gyro</button>
+            <button class="hero-mode-btn active" onclick="toggleGyroSensor()">📡 Gyro On/Off</button>
+            <span class="hero-gyro-hint"><span class="lang-id-inline">Miringkan HP untuk kontrol HUD 3D • Goyang HP = Sonic Flyby!</span><span class="lang-en-inline">Tilt phone for 3D HUD &amp; jet parallax • Shake = Sonic Flyby!</span></span>
+          </div>
+        </div>
         <div class="hero-tele-bar">
           <span id="hTeleAlt">ALT: 75.0 m AGL</span>
           <span id="hTeleGsd">GSD: 2.00 cm/px</span>
@@ -2789,7 +2930,7 @@
     <!-- Animated Count-Up KPI Strip -->
     <div class="hero-kpi-strip">
       <div class="hero-kpi-card"><div class="kpi-num" data-count="9">9</div><div class="kpi-lbl">Tactical HUD Tabs</div></div>
-      <div class="hero-kpi-card green"><div class="kpi-num" data-count="50">50</div><div class="kpi-lbl">Pro Field Tools</div></div>
+      <div class="hero-kpi-card green"><div class="kpi-num" data-count="60">60</div><div class="kpi-lbl">Pro Field &amp; COGO Tools</div></div>
       <div class="hero-kpi-card purple"><div class="kpi-num" data-count="20">20</div><div class="kpi-lbl">Gen-X Pro Engines</div></div>
       <div class="hero-kpi-card gold"><div class="kpi-num" data-count="39">39</div><div class="kpi-lbl">Proven DJI Drones</div></div>
       <div class="hero-kpi-card"><div class="kpi-num" data-count="5">5</div><div class="kpi-lbl">GeoTag Templates</div></div>
@@ -2828,7 +2969,7 @@
       <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> 0°–360° STANDARD COMPASS AZIMUTH</span>
       <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> 39 PROVEN DJI AIRCRAFT</span>
       <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> 20 GEN-X PRO STUDIO ENGINES</span>
-      <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> 50 OFFLINE FIELD TOOLKIT</span>
+      <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> 60 OFFLINE FIELD &amp; COGO TOOLS</span>
       <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> GEOTAG PHOTO + 4–8 PATOK KAVLING</span>
       <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> STREAMING GEOTIFF DEM TERRAIN FOLLOW</span>
       <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> ZERO ADS DURING FLIGHT TELEMETRY</span>
@@ -2836,7 +2977,7 @@
       <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> 0°–360° STANDARD COMPASS AZIMUTH</span>
       <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> 39 PROVEN DJI AIRCRAFT</span>
       <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> 20 GEN-X PRO STUDIO ENGINES</span>
-      <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> 50 OFFLINE FIELD TOOLKIT</span>
+      <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> 60 OFFLINE FIELD &amp; COGO TOOLS</span>
       <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> GEOTAG PHOTO + 4–8 PATOK KAVLING</span>
       <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> STREAMING GEOTIFF DEM TERRAIN FOLLOW</span>
       <span class="okto-marquee-item"><span class="okto-marquee-dot"></span> ZERO ADS DURING FLIGHT TELEMETRY</span>
@@ -2921,7 +3062,7 @@
             <ol class="howto-actions-list">
               <li>Ketuk titik sudut di peta untuk menggambar <strong>Poligon / Poliline</strong> (mendukung Undo/Redo, geser <code>⌖ Move</code>, putar <code>↻ Rotate</code>) atau ketuk <code>OPEN / Overlay</code> guna mengimpor file <strong>KML, KMZ, GeoJSON, DXF (UTM/EPSG) atau Shapefile ZIP</strong>.</li>
               <li>Aktifkan <strong>Live User GPS</strong> agar posisi titik berdiri operator tampil akurat pada peta sebelum menentukan Home Point / Start Corner.</li>
-              <li>Atur arah jalur foto menggunakan kontrol <strong>Derajat Lintasan (Azimuth Kompas 0°–360°)</strong>: <code>0° = Utara–Selatan</code>, <code>90° = Timur–Barat</code>. Tersedia di Tab <code>SETUP</code>, Tab <code>KAM</code> dan <strong>Floating Slider langsung di atas Peta</strong> yang menghitung ulang rute secara real-time.</li>
+              <li>Atur arah jalur foto menggunakan kontrol <strong>Derajat Lintasan (Azimuth Kompas 0°–360°)</strong>: <code>0° = Utara–Selatan</code>, <code>90° = Timur–Barat</code>. Tersedia di Tab <code>SETUP</code>, Tab <code>KAM</code>  dan <strong>Floating Slider langsung di atas Peta</strong> yang menghitung ulang rute secara real-time.</li>
               <li>Gunakan tombol cepat <code>Paksa T–B 90°</code> atau <code>Optimize Angle ⚡</code> untuk memangkas jumlah belokan dan menghemat baterai.</li>
             </ol>
           </div>
@@ -3036,9 +3177,9 @@
           <div class="lang-box lang-id">
             <ol class="howto-actions-list">
               <li>Buka Tab <code>GEO</code> lalu pilih salah satu dari <strong>5 Template Watermark Pro</strong> (Classic, Compact, Full Audit, Minimal, Engineering) atau <strong>WhatsApp Share Card</strong>.</li>
-              <li>Unggah <strong>Custom PNG Logo</strong> perusahaan Anda untuk mencetak branding resmi di pojok foto, lengkap dengan koordinat, elevasi barometrik/GNSS, kompas, catatan lapangan dan tanda tangan integritas <strong>SHA-256</strong>.</li>
+              <li>Unggah <strong>Custom PNG Logo</strong> perusahaan Anda untuk mencetak branding resmi di pojok foto, lengkap dengan koordinat, elevasi barometrik/GNSS, kompas, catatan lapangan  dan tanda tangan integritas <strong>SHA-256</strong>.</li>
               <li>Gunakan fitur <strong>Before / After Pair</strong> untuk perbandingan progres konstruksi/proyek, serta <strong>Batch GeoTag EXIF/GPX/CSV</strong> untuk menandai ratusan foto sekaligus.</li>
-              <li>Masuk ke <strong>Land Parcel &amp; Patok Studio</strong> untuk memetakan <strong>4–8 Patok Batas Lahan</strong> dan dapatkan hitungan instan dalam <strong>m², Hektar, Are dan Tumbak</strong> beserta peta sketsa &amp; laporan PDF/KMZ.</li>
+              <li>Masuk ke <strong>Land Parcel &amp; Patok Studio</strong> untuk memetakan <strong>4–8 Patok Batas Lahan</strong> dan dapatkan hitungan instan dalam <strong>m², Hektar, Are  dan Tumbak</strong> beserta peta sketsa &amp; laporan PDF/KMZ.</li>
             </ol>
           </div>
           <div class="lang-box lang-en">
@@ -3056,7 +3197,7 @@
       <article class="howto-panel">
         <div class="howto-step-head">
           <div>
-            <h3 style="margin:0;"><span class="lang-id-inline">Langkah 7 — Subtitle STA Video, 20 Mesin Gen-X &amp; 50 Toolkit Offline</span><span class="lang-en-inline">Step 7 — Burn STA Video Telemetry, Run 20 Gen-X Engines &amp; 50 Field Tools</span></h3>
+            <h3 style="margin:0;"><span class="lang-id-inline">Langkah 7 — Subtitle STA Video, 20 Mesin Gen-X &amp; 60 Toolkit &amp; COGO</span><span class="lang-en-inline">Step 7 — Burn STA Video Telemetry, Run 20 Gen-X Engines &amp; 50 Field Tools</span></h3>
             <small style="color:var(--text-secondary);">Tab Terkait / Tabs: <code>04 // STA</code> + <code>07 // GENX</code> + <code>08 // ALAT</code></small>
           </div>
           <span class="howto-step-badge">PHASE 07 &bull; POST-OPS &amp; STUDIO</span>
@@ -3073,7 +3214,7 @@
             <ol class="howto-actions-list">
               <li><strong><code>STA</code> Tab (Corridor Video Overlay):</strong> Import DJI flight <code>.SRT</code> logs to compute live linear chainage (<code>STA KM+m</code>) subtitles and mux/burn telemetry cleanly into inspection MP4 footage.</li>
               <li><strong><code>GENX</code> Studio (20 Specialized Engines):</strong> Unlock STA Corridors, 3D Facades, Overlap Heatmaps, GCP/ICP Advisor, 3D Rehearsal, 12-Point Auto-Repair, Blackbox GPX, Campaign ZIP, plus <strong>Smart 5-Oblique City, LiDAR IMU, 3D RF Viewshed, DEM Volumetrics, Thermal Solar IEC, Precision Agri Spray, Multi-Drone Swarm, RTK/PPK ASPRS, 3D Tower/Turbine &amp; AI Mission Intel</strong>.</li>
-              <li><strong><code>TOOLS</code> Tab (50 Offline Field Instruments):</strong> Digital compass, spirit level, tree-height clinometer, <code>m²/Are/Tumbak</code> calculator, UTM/Fresnel RF math, aviation meteorology, RAB estimator and SAR cues—all <strong>100% offline</strong>.</li>
+              <li><strong><code>TOOLS</code> Tab (60 Offline Field &amp; COGO Instruments):</strong> Digital compass, spirit level, tree-height clinometer, <code>m²/Are/Tumbak</code> calculator, UTM/Fresnel RF math, aviation meteorology, RAB estimator and SAR cues—all <strong>100% offline</strong>.</li>
             </ol>
           </div>
         </div>
@@ -3095,8 +3236,128 @@
       <a class="howto-tab-link" href="#sec-flight"><div class="howto-tab-code">TAB 05 // SDK</div><strong>On-Demand MSDK V5/V4, Safety Gate &amp; Fly</strong><br><small style="color:var(--text-secondary);">10-Point Gate, Battery Legs, Virtual Stick, KMZ Deploy</small></a>
       <a class="howto-tab-link" href="#sec-cockpit"><div class="howto-tab-code">TAB 06 // INFO (NEWS)</div><strong>Offline Bilingual Portal &amp; Release Dispatch</strong><br><small style="color:var(--text-secondary);">Instant 2MB Local Cache &amp; Interactive Manual</small></a>
       <a class="howto-tab-link" href="#sec-genx"><div class="howto-tab-code">TAB 07 // GENX</div><strong>20 Gen-X Spatial Intelligence Engines</strong><br><small style="color:var(--text-secondary);">Corridor, 5-Oblique, LiDAR, Thermal, Swarm, AI Intel</small></a>
-      <a class="howto-tab-link" href="#sec-toolkit50"><div class="howto-tab-code">TAB 08 // ALAT (TOOLS)</div><strong>50+ Offline Survey &amp; Engineering Toolkit</strong><br><small style="color:var(--text-secondary);">Sensors, Land Units, Geodesy, Solar &amp; SAR Tools</small></a>
+      <a class="howto-tab-link" href="#sec-toolkit50"><div class="howto-tab-code">TAB 08 // ALAT (TOOLS)</div><strong>60 Offline Survey &amp; COGO &amp; Engineering Toolkit</strong><br><small style="color:var(--text-secondary);">Sensors, Land Units, Geodesy, Solar &amp; SAR Tools</small></a>
       <a class="howto-tab-link" href="#sec-geotag"><div class="howto-tab-code">TAB 09 // GEO</div><strong>GeoTag Photo Pro, Custom Logo &amp; Kavling</strong><br><small style="color:var(--text-secondary);">5 Watermarks, SHA-256, Before/After &amp; 4–8 Patok Report</small></a>
+    </div>
+
+    <!-- COMPLETE APP FEATURE & CARA PAKAI ENCYCLOPEDIA -->
+    <div class="feat-encyclopedia-head" id="featureCatalog">
+      <div>
+        <h3 style="margin:0;color:var(--gold);">📘 <span class="lang-id-inline">Ensiklopedia Lengkap Fitur &amp; Cara Pakai di Aplikasi</span><span class="lang-en-inline">Complete In-App Feature &amp; Button Usage Encyclopedia</span></h3>
+        <small style="color:var(--text-secondary);" id="featVisibleBadge">Showing 12 / 12 Feature Modules (V.9.18)</small>
+      </div>
+    </div>
+
+    <div class="filter-panel no-print" style="margin-top:10px;">
+      <div class="search-row">
+        <input type="text" id="featSearchInput" class="search-input" placeholder="Cari kegunaan fitur/tombol (mis: SEARCH, RTH, SAF, SRT, MP4, EXIF, Opt, Wind, Bowditch, Patok)..." oninput="filterFeatures()">
+      </div>
+      <div class="chip-row" id="featChips">
+        <button class="chip active" data-fcat="ALL" onclick="setFeatureFilter('ALL')">📚 All 12 Guides</button>
+        <button class="chip" data-fcat="MAPHUD" onclick="setFeatureFilter('MAPHUD')">🗺️ Map &amp; HUD</button>
+        <button class="chip" data-fcat="MISSION" onclick="setFeatureFilter('MISSION')">🧭 Grid, Opt &amp; Batt</button>
+        <button class="chip" data-fcat="DEPLOY" onclick="setFeatureFilter('DEPLOY')">✈️ SDK &amp; KMZ Deploy</button>
+        <button class="chip" data-fcat="GEOTAG" onclick="setFeatureFilter('GEOTAG')">📷 GeoTag &amp; Parcel</button>
+        <button class="chip" data-fcat="POSTOPS" onclick="setFeatureFilter('POSTOPS')">🎬 STA, COGO 60 &amp; Hub</button>
+      </div>
+    </div>
+
+    <div class="feat-grid" id="featCatalogGrid">
+      <article class="feat-card" data-fcat="MAPHUD" data-accent="cyan">
+        <div class="feat-kicker">MAIN HUD // TOP BAR &amp; MAP TOOLS</div>
+        <h4>Top Bar &amp; Peta Taktis (SEARCH • GPS • FIT • LAYERS • OPEN • SAVE • FPV • RTH)</h4>
+        <p class="lang-id"><strong>Kegunaan:</strong> Bar atas dan kontrol peta taktis memberi akses instan ke pencarian lokasi/koordinat (<code>SEARCH</code>), kunci GPS user real-time (<code>GPS</code>), zoom seluruh poligon (<code>FIT</code>), ganti peta satelit/jalan/offline (<code>LAYERS</code>), buka proyek KML/KMZ/DXF/GeoJSON/SHP (<code>OPEN</code>), simpan misi (<code>SAVE</code>), pratinjau kamera (<code>FPV</code>), serta tombol darurat pulang (<code>RTH</code>).</p>
+        <p class="lang-en"><strong>Purpose:</strong> Top bar and map pills let you search locations/coordinates (<code>SEARCH</code>), toggle live user GPS (<code>GPS</code>), zoom to mission bounds (<code>FIT</code>), switch basemap layers (<code>LAYERS</code>), import files (<code>OPEN</code>), save missions (<code>SAVE</code>), toggle live camera view (<code>FPV</code>) or trigger emergency return (<code>RTH</code>).</p>
+        <div class="feat-howto-pill"><strong>Cara Pakai:</strong> Di layar potret, ketuk chip <code>HALF / TALL / ▼</code> untuk mengubah tinggi panel bawah; ketuk <code>GUIDE</code> kapan saja untuk membuka modul interaktif; ketuk <code>TikTok</code> untuk mengikuti pembaruan resmi.</div>
+      </article>
+
+      <article class="feat-card" data-fcat="MISSION" data-accent="gold">
+        <div class="feat-kicker">SETUP + CAM + MAP // COURSE AZIMUTH</div>
+        <h4>Sudut Kompas <code>0°–360°</code>, <code>Paksa T–B 90°</code>, <code>⚡ Opt</code> &amp; <code>🌬 Angin</code></h4>
+        <p class="lang-id"><strong>Kegunaan:</strong> Mengarahkan jalur pemotretan drone agar sejajar batas lahan, kontur lereng atau arah angin. Tersinkron otomatis di 3 tempat: Tab <code>SETUP</code>, Tab <code>KAM</code>  dan <strong>Floating Slider langsung di atas Peta</strong>.</p>
+        <p class="lang-en"><strong>Purpose:</strong> Rotates survey passes using 0°–360° True Compass Azimuth (0°=N–S, 90°=E–W) synchronized live across <code>SETUP</code>, <code>CAM</code> and the floating on-map HUD slider.</p>
+        <div class="feat-howto-pill"><strong>Cara Pakai:</strong> Gambar poligon lalu geser slider <code>0°–360°</code> untuk melihat jalur berputar real-time, tekan <code>Paksa T–B</code> untuk arah Timur–Barat 90° atau ketuk <code>⚡ Opt</code> guna mencari azimuth dengan belokan paling sedikit.</div>
+      </article>
+
+      <article class="feat-card" data-fcat="MISSION" data-accent="purple">
+        <div class="feat-kicker">SETUP // WAYPOINT BEHAVIOR</div>
+        <h4>Heading Mode • End of Flight • On Signal Lost • Endpoints-Only • Edge Coverage</h4>
+        <p class="lang-id"><strong>Kegunaan:</strong> Mengontrol orientasi hidung drone saat terbang (<em>Auto Along Track / Lock Fixed Deg / Free</em>), tindakan setelah foto selesai (<em>RTH / Hover / Land</em>), perilaku saat sinyal RC terputus, jeda <em>Hover</em> tiap titik, serta opsi hemat memori <code>Endpoints-only</code>.</p>
+        <p class="lang-en"><strong>Purpose:</strong> Defines aircraft yaw behavior, mission completion action (RTH/Hover/Land), lost-link failsafe, per-waypoint hover time, <code>Endpoints-only</code> corner compression, edge buffer sweeps and per-waypoint heading <code>ExtendedData</code> export.</p>
+        <div class="feat-howto-pill"><strong>Cara Pakai:</strong> Untuk drone <strong>Old V4</strong> atau poligon sangat besar, aktifkan <code>Endpoints-only</code> agar hanya titik sudut/belok yang dihitung; aktifkan <code>Cakupan Tepi</code> agar sisi dan sudut poligon tidak terpotong di ortofoto.</div>
+      </article>
+
+      <article class="feat-card" data-fcat="MISSION" data-accent="green">
+        <div class="feat-kicker">SETUP // MULTI-BATTERY CONTINUITY</div>
+        <h4>Bagi Multi-Baterai + <code>Cadangan RTH %</code> + <code>Lanjut WPT # (Resume)</code></h4>
+        <p class="lang-id"><strong>Kegunaan:</strong> Memecah area pemetaan raksasa menjadi beberapa sesi penerbangan aman (<code>B1, B2, B3...</code>) sesuai kapasitas baterai &amp; batas cadangan pulang (<code>Cadangan RTH %</code>), sekaligus otomatis mematuhi batas <code>&le; 99 WPT</code> pada MSDK V4.</p>
+        <p class="lang-en"><strong>Purpose:</strong> Partitions large missions into safe battery legs (<code>B1, B2, B3...</code>) respecting your RTH battery reserve % and automatically enforcing the &le;99 waypoint memory cap on MSDK V4.</p>
+        <div class="feat-howto-pill"><strong>Cara Pakai:</strong> Set <code>Cadangan RTH %</code> (mis. 25–30%), ketuk chip <code>B1</code> lalu terbangkan. Setelah mendarat &amp; ganti baterai baru, pilih <code>B2</code> atau isi <code>Resume WPT #</code> untuk melanjutkan tepat dari titik terakhir!</div>
+      </article>
+
+      <article class="feat-card" data-fcat="MISSION" data-accent="cyan">
+        <div class="feat-kicker">SETUP // PRO MISSION TOOLS</div>
+        <h4>Simulasi Angin, Zona Hindari NFZ (+ Circle / + Poly) &amp; 3D Helical Orbit POI</h4>
+        <p class="lang-id"><strong>Kegunaan:</strong> Menghitung koreksi waktu tempuh terhadap angin kencang, membelokkan rute menjauhi tower/SUTET/zona terlarang memakai poligon atau lingkaran <strong>NFZ + Buffer Keamanan</strong>, serta membuat misi spiral menanjak <strong>3D Orbit POI</strong> mengelilingi gedung/monumen.</p>
+        <p class="lang-en"><strong>Purpose:</strong> Simulates headwind/crosswind drain, carves safety-buffered No-Fly obstacle zones out of grids and builds helical multi-ring 3D Orbit flights around central POIs.</p>
+        <div class="feat-howto-pill"><strong>Cara Pakai:</strong> Pada 3D Orbit, ketuk <code>🎯 Tap Peta</code> atau <code>Tengah Peta</code> untuk mengunci titik POI (bisa <code>Tempel/Salin POI</code>), atur <code>Tinggi Dasar</code>, <code>Lingkaran Rings</code>, &amp; centang <code>Spiral heliks menanjak</code>.</div>
+      </article>
+
+      <article class="feat-card" data-fcat="DEPLOY" data-accent="gold">
+        <div class="feat-kicker">KMZ DEPLOY DIALOG // SCREEN RC &amp; SAF</div>
+        <h4>Smart Deploy DJI KMZ (Auto-Timpa Slot • Match Namespace • Backup • Staging RC 2)</h4>
+        <p class="lang-id"><strong>Kegunaan:</strong> Mengatasi kendala misi WPML KMZ ditolak atau gagal dimuat di <em>DJI Fly / DJI Pilot 2</em> dengan menyamakan header UUID &amp; namespace slot drone asli (<em>Anti-Error</em>) + fitur <strong>Auto-Timpa &amp; Backup Slot</strong>.</p>
+        <p class="lang-en"><strong>Purpose:</strong> Prevents WPML import errors in DJI Fly &amp; Pilot 2 by auto-matching the native UUID header and XML namespace of your existing slot file before overwriting, while keeping a 1-tap restore backup.</p>
+        <div class="feat-howto-pill"><strong>Cara Pakai:</strong> (1) Android 7–12 / SAF: klik <code>Hubungkan Folder DJI Fly (1x Saja)</code> &rarr; pilih slot &rarr; <code>Auto-Timpa Slot</code>; (2) Remote layar <strong>DJI RC / RC 2</strong>: pilih <code>Simpan Siap Timpa ke Download</code> atau <code>Simpan Semua Leg B1..BN</code> lalu salin/bagikan ke controller!</div>
+      </article>
+
+      <article class="feat-card" data-fcat="DEPLOY" data-accent="cyan">
+        <div class="feat-kicker">TAB 05 // SDK COCKPIT</div>
+        <h4>Koneksi MSDK V5/V4, Anti-Konflik USB Pilot 2, Kendali Langsung &amp; Konfirmasi Ganda</h4>
+        <p class="lang-id"><strong>Kegunaan:</strong> Pusat eksekusi terbang langsung (Upload KMZ &amp; Start Waypoint / Virtual Stick / Monitor Telemetri), lengkap dengan kontrol <em>Takeoff, Land, RTH, Cancel RTH, Tilt Gimbal &amp; Trigger Foto</em> yang dilindungi dialog konfirmasi ganda.</p>
+        <p class="lang-en"><strong>Purpose:</strong> Live flight command bridge with Onboard Wayline, Virtual Stick, direct gimbal/camera actions, live telemetry readout and dual-confirmation safety dialogs for Takeoff/Land/RTH.</p>
+        <div class="feat-howto-pill"><strong>Cara Pakai:</strong> Bila muncul peringatan konflik port USB, tutup paksa <code>DJI Fly / Pilot 2</code> dari Recent Apps, cabut-colok kabel OTG, pastikan <strong>Safety Gate</strong> hijau, lalu mulai misi (iklan otomatis mati 100%).</div>
+      </article>
+
+      <article class="feat-card" data-fcat="POSTOPS" data-accent="purple">
+        <div class="feat-kicker">TAB 04 // STA SUBTITLE GENERATOR</div>
+        <h4>Ekstrak SRT Tertanam MP4 (<code>DJI Lito X1, Mini 5 Pro, Mavic 4, Air 3S</code>) &amp; Mux STA</h4>
+        <p class="lang-id"><strong>Kegunaan:</strong> Membuat teks overlay stasiun jarak jalan/sungai/pipa (<code>STA KM+m</code>), kecepatan  dan elevasi pada video inspeksi drone — termasuk mampu mengekstrak track telemetry <code>.srt</code> yang tersembunyi langsung di dalam file video <code>.mp4</code> DJI terbaru!</p>
+        <p class="lang-en"><strong>Purpose:</strong> Generates continuous distance chainage overlays (<code>STA KM+m</code>) from DJI flight logs, extracts embedded SRT telemetry straight out of modern DJI <code>.mp4</code> videos and muxes subtitles offline.</p>
+        <div class="feat-howto-pill"><strong>Cara Pakai:</strong> Pilih video MP4/SRT &rarr; tekan <code>Ekstrak SRT Tertanam</code> bila belum punya file .srt &rarr; isi <code>STA Awal (km)</code>, <code>Meter awal</code> &amp; tempel Lat/Lon via <code>Tempel dari Clipboard</code> &rarr; tekan <code>Buat Teks STA</code> &rarr; <code>Gabung Video + .srt</code>!</div>
+      </article>
+
+      <article class="feat-card" data-fcat="GEOTAG" data-accent="green">
+        <div class="feat-kicker">TAB 09 // GEOTAG PHOTO PRO</div>
+        <h4>5 Template Stempel, Logo Custom PNG, Opasitas Kartu, Seq # Auto &amp; 12 Layer Data</h4>
+        <p class="lang-id"><strong>Kegunaan:</strong> Memotret dokumentasi lapangan profesional dengan pilihan <strong>5 Template Stempel</strong> (+ WA Share Card), 12 pilihan layer sensor/koordinat, slider <strong>Transparansi Latar &amp; Skala Logo PNG</strong>, penomoran urut otomatis (<code>Seq #</code>), serta opsi simpan otomatis ke galeri (<code>Pictures/OktoGeoTag</code>).</p>
+        <p class="lang-en"><strong>Purpose:</strong> Field survey camera featuring 5 stamp templates, custom PNG logo scaling, adjustable background opacity, 12 toggleable telemetry layers, auto-increment sequence numbering and gallery auto-save.</p>
+        <div class="feat-howto-pill"><strong>Cara Pakai:</strong> Unggah logo tim (PNG transparan), aktifkan layer koordinat/UTM/kompas/elevasi/catatan &amp; badge progres proyek, lalu ketuk <code>📷 AMBIL FOTO GEOTAG</code> — seluruh pin foto otomatis tampil di Peta Album!</div>
+      </article>
+
+      <article class="feat-card" data-fcat="GEOTAG" data-accent="gold">
+        <div class="feat-kicker">TAB 09 // BATCH, BEFORE-AFTER &amp; PARCEL</div>
+        <h4>Batch Galeri EXIF/GPX/CSV, Sebelum/Sesudah &amp; Laporan Ukur 3–8 Patok Bidang</h4>
+        <p class="lang-id"><strong>Kegunaan:</strong> Memproses puluhan foto DSLR/drone sekaligus dari galeri (memprioritaskan koordinat EXIF asli foto atau file GPX/CSV), membandingkan foto <code>Before / After</code>, serta menggabungkan <strong>3–8 foto patok sudut lahan</strong> menjadi peta bidang <code>m² / Are / Tumbak</code> + ekspor HTML/PDF, KML &amp; CSV.</p>
+        <p class="lang-en"><strong>Purpose:</strong> Batch-stamps multiple gallery images using native EXIF GPS, GPX or CSV coordinates, builds Before/After progress pairs and combines 3–8 perimeter stakes into a land parcel report (m²/Are/Tumbak) with PDF/KML/CSV export.</p>
+        <div class="feat-howto-pill"><strong>Cara Pakai:</strong> Ketuk <code>🖼 IMPOR GALERI</code> untuk batch stamp atau aktifkan <code>Mode Foto Patok Bidang</code>, ambil foto tiap sudut patok secara berurutan, lalu ekspor laporan lengkap klien sekali ketuk.</div>
+      </article>
+
+      <article class="feat-card" data-fcat="POSTOPS" data-accent="cyan">
+        <div class="feat-kicker">TAB 08 // TOOLKIT PRO 60 (INCLUDING #51–#60 COGO)</div>
+        <h4>60 Alat Lapangan Offline: Sensor HP, Pertanahan, Geodesi, Cuaca, SAR &amp; 10 Hitungan COGO</h4>
+        <p class="lang-id"><strong>Kegunaan:</strong> Laboratorium lapangan 100% tanpa internet berisi 60 utilitas — termasuk <strong>10 Kalkulator COGO Teknik Sipil (#51–#60)</strong>: Inverse Distance/Bearing WCB, Polar Radiation, Busur Lingkaran 3-Titik (tangki/silo), Tinggi Zenith Menara, Koreksi Poligon Bowditch, Lengkung Jalan PC-PI-PT, Stakeout Offset STA, Pemecah Kavling Tanah, SAR Fan Grid, &amp; Bayangan Gedung 3D.</p>
+        <p class="lang-en"><strong>Purpose:</strong> 60 zero-internet survey tools spanning hardware sensors, land valuation, geodesy/RF Fresnel, solar/Kibla/weather, SAR emergency beacons, RAB quoting and 10 full COGO engineering calculators (#51–#60).</p>
+        <div class="feat-howto-pill"><strong>Cara Pakai:</strong> Buka tab <code>ALAT / TOOLS</code>, ketik nama alat pada bilah pencarian (mis. <em>bowditch</em>, <em>kavling</em>, <em>tumbak</em>, <em>fresnel</em>, <em>kurva</em>), masukkan koordinat titik North/East &amp; lihat hasil presisi instan!</div>
+      </article>
+
+      <article class="feat-card" data-fcat="POSTOPS" data-accent="purple">
+        <div class="feat-kicker">TAB 06 + GUIDE HUB + PRO PASS // PRIVACY &amp; SAFETY</div>
+        <h4>Interactive 6-Module Guide Hub, Opt-In Pro Pass (+60m) &amp; Offline WebView Dispatch</h4>
+        <p class="lang-id"><strong>Kegunaan:</strong> Pusat edukasi interaktif 6 modul (Mapping 2D/3D, GeoTag Kavling, DEM Terrain, STA Video, Gen-X 20, Toolkit 60). Menonton 1 video Rewarded opsional membuka <strong>+60 menit OKTO Pro Pass &amp; +2 Kredit Ekspor</strong> (iklan banner &amp; native otomatis disembunyikan), sementara tab <code>INFO</code> menyimpan panduan HTML ini hingga 2 MB secara offline!</p>
+        <p class="lang-en"><strong>Purpose:</strong> 6-module interactive learning hub paired with optional Rewarded Pro Pass (+60 min ad-free + 2 export credits, stackable up to 24h) and automatic 2 MB offline caching inside the <code>NEWS</code> tab.</p>
+        <div class="feat-howto-pill"><strong>Cara Pakai:</strong> Ketuk chip <code>🌟 GUIDE</code> di bar atas atau di dalam tiap tab modul untuk berlatih alur kerja; gunakan tombol <code>Reload</code> atau <code>Open in browser</code> di tab <code>INFO / NEWS</code> kapan saja.</div>
+      </article>
     </div>
   </section>
 
@@ -3132,14 +3393,14 @@
         <p><span class="badge b-v4">DJI MSDK V4.18</span> <span class="badge b-kmz">+ Legacy Direct APK</span></p>
         <div class="lang-id">
           <ul>
-            <li>Paritas fitur V.9.18 penuh (termasuk <strong>GeoTag Pro, Gen-X 20, Toolkit 50, Bilingual ID/EN</strong>) khusus armada drone DJI klasik.</li>
+            <li>Paritas fitur V.9.18 penuh (termasuk <strong>GeoTag Pro, Gen-X 20, Toolkit 60, Bilingual ID/EN</strong>) khusus armada drone DJI klasik.</li>
             <li>Onboard Waypoint langsung ke <strong>Phantom 4 RTK/Pro V1-V2</strong>, <strong>Phantom 3 series</strong>, <strong>Mavic Pro 1</strong>, <strong>Mavic 2 Pro/Zoom/EA</strong>, <strong>Mavic Air 1</strong>, <strong>Inspire 1/2</strong>.</li>
             <li>Virtual Stick V4 untuk <strong>Air 2S, Mavic Air 2, Mini 2, Mini SE, Mavic Mini 1, Spark</strong>.</li>
           </ul>
         </div>
         <div class="lang-en">
           <ul>
-            <li>Full V.9.18 feature parity (<strong>GeoTag Pro, Gen-X 20, 50 Toolkit, Bilingual ID/EN</strong>) dedicated to proven legacy DJI fleets.</li>
+            <li>Full V.9.18 feature parity (<strong>GeoTag Pro, Gen-X 20, 60 Toolkit, Bilingual ID/EN</strong>) dedicated to proven legacy DJI fleets.</li>
             <li>Direct Onboard Waypoint for <strong>Phantom 4 RTK/Pro V1-V2</strong>, <strong>Phantom 3 series</strong>, <strong>Mavic Pro 1</strong>, <strong>Mavic 2 Pro/Zoom/EA</strong>, <strong>Mavic Air 1</strong> &amp; <strong>Inspire 1/2</strong>.</li>
             <li>Closed-loop Virtual Stick V4 for <strong>Air 2S, Mavic Air 2, Mini 2, Mini SE, Mavic Mini 1 &amp; Spark</strong>.</li>
           </ul>
@@ -3180,7 +3441,7 @@
         <text x="158" y="96" text-anchor="middle" fill="#CBD5E1" font-size="10.5">• 2D/3D Grid, Corridor, Facade &amp; Orbit</text>
         <text x="158" y="114" text-anchor="middle" fill="#CBD5E1" font-size="10.5">• Streaming GeoTIFF DEM + Offline Map</text>
         <text x="158" y="132" text-anchor="middle" fill="#CBD5E1" font-size="10.5">• GeoTag Photo Pro + Batch + Patok Batas</text>
-        <text x="158" y="150" text-anchor="middle" fill="#CBD5E1" font-size="10.5">• Gen-X 20 Studio + 50-in-1 Field Toolkit</text>
+        <text x="158" y="150" text-anchor="middle" fill="#CBD5E1" font-size="10.5">• Gen-X 20 Studio + 60-in-1 Field &amp; COGO</text>
         <text x="158" y="168" text-anchor="middle" fill="#CBD5E1" font-size="10.5">• Bilingual ID/EN + Realtime User GPS</text>
         <text x="158" y="186" text-anchor="middle" fill="#86EFAC" font-size="10.5" font-weight="bold">• Zero-Ads Flight Safety Lock + UMP</text>
         <text x="158" y="210" text-anchor="middle" fill="#F5B731" font-size="11" font-weight="bold">39 Proven Aircraft + 9 HUD Tabs</text>
@@ -3988,8 +4249,8 @@
         <button class="hud-rail-btn" data-htab="3" onclick="selectHudTab(3)">04 // STA SUBTITLE</button>
         <button class="hud-rail-btn" data-htab="4" onclick="selectHudTab(4)">05 // DJI MSDK</button>
         <button class="hud-rail-btn" data-htab="5" onclick="selectHudTab(5)">06 // DISPATCH NEWS</button>
-        <button class="hud-rail-btn" data-htab="6" onclick="selectHudTab(6)">07 // GEN-X PRO (10)</button>
-        <button class="hud-rail-btn" data-htab="7" onclick="selectHudTab(7)">08 // TOOLS PRO (50)</button>
+        <button class="hud-rail-btn" data-htab="6" onclick="selectHudTab(6)">07 // GEN-X PRO (20)</button>
+        <button class="hud-rail-btn" data-htab="7" onclick="selectHudTab(7)">08 // TOOLS PRO (60)</button>
         <button class="hud-rail-btn" data-htab="8" onclick="selectHudTab(8)">09 // GEO PHOTO PRO</button>
       </div>
       <div class="hud-screen-pane">
@@ -4010,8 +4271,8 @@
       <div class="card"><h3><code>04 // STA</code> — Corridor STA Tool</h3><p class="lang-id">Hitung stasiun koridor (<code>STA KM+m</code>) pada video/subtitle <code>.srt</code> DJI, ekstrak track tersembunyi dari MP4 atau mux offline ke MP4 baru.</p><p class="lang-en">Computes road/pipeline chainage (<code>STA KM+m</code>) over DJI <code>.srt</code> files, extracts embedded streams and muxes MP4 offline.</p></div>
       <div class="card"><h3><code>05 // SDK</code> — Cockpit &amp; Safety</h3><p class="lang-id">Aktivasi DJI MSDK otomatis, Safety Gate 10-Poin (0–100%), kontrol Upload KMZ / Virtual Stick, FPV penuh, &amp; kunci pengaman <strong>0 Iklan Saat Terbang</strong>.</p><p class="lang-en">Auto DJI MSDK link, 10-Point Go/No-Go Gate, Onboard/VS autopilot controls, full-screen FPV &amp; strict <strong>Zero-Ads Safety Lock</strong>.</p></div>
       <div class="card"><h3><code>06 // NEWS</code> — Guide &amp; Hub</h3><p class="lang-id">Portal modul interaktif WebView (mendukung BGM, zoom, tombol kembali &amp; cache offline) plus Hub Panduan 6 Modul &amp; Rewarded Pro Pass.</p><p class="lang-en">Interactive WebView manual &amp; dispatch hub (zoom, back navigation, offline cache) plus 6-Module Guide Hub &amp; Pro Pass.</p></div>
-      <div class="card kmz"><h3><code>07 // GENX</code> — Studio 10 Engine</h3><p class="lang-id">10 mesin tingkat lanjut: Corridor Highway, Vertical 3D Facade, Overlap Heatmap, Smart GCP/ICP, Rehearsal 3D, What-If Optimizer, Auto-Repair Audit, Smart Home RTH, Blackbox Logbook &amp; Campaign ZIP.</p><p class="lang-en">10 advanced engines: Corridor Planner, 3D Facade, Overlap Heatmap, GCP/ICP Advisor, 3D Rehearsal, What-If Studio, 12-Pt Auto-Repair, Smart RTH, Blackbox &amp; Campaign ZIP.</p></div>
-      <div class="card green"><h3><code>08 // TOOLS</code> — Toolkit Pro 50</h3><p class="lang-id">50 alat profesional offline: 10 Sensor Hardware, 10 Navigasi &amp; Pertanahan (<code>m²/Are/Tumbak</code>), 10 Geodesi/Cut-Fill/RF Fresnel, 10 Cuaca/Solar/Kiblat, 10 SAR SOS &amp; RAB.</p><p class="lang-en">50 offline field utilities: 10 Hardware Sensors, 10 Nav &amp; Land Ops, 10 Geodesy/Cut-Fill/RF Fresnel, 10 Solar/Astro/Weather, 10 Emergency SAR &amp; Survey RAB.</p></div>
+      <div class="card kmz"><h3><code>07 // GENX</code> — Studio 20 Engine</h3><p class="lang-id">20 mesin tingkat lanjut: Corridor Highway, Vertical 3D Facade, Overlap Heatmap, Smart GCP/ICP, Rehearsal 3D, What-If Optimizer, Auto-Repair Audit, Smart Home RTH, Blackbox Logbook &amp; Campaign ZIP.</p><p class="lang-en">20 advanced engines: Corridor Planner, 3D Facade, Overlap Heatmap, GCP/ICP Advisor, 3D Rehearsal, What-If Studio, 12-Pt Auto-Repair, Smart RTH, Blackbox &amp; Campaign ZIP.</p></div>
+      <div class="card green"><h3><code>08 // TOOLS</code> — Toolkit Pro 60</h3><p class="lang-id">60 alat profesional offline: 10 Sensor, 10 Nav, 10 Geodesi, 10 Solar, 10 SAR &amp; 10 COGO Survey, 10 Navigasi &amp; Pertanahan (<code>m²/Are/Tumbak</code>), 10 Geodesi/Cut-Fill/RF Fresnel, 10 Cuaca/Solar/Kiblat, 10 SAR SOS &amp; RAB.</p><p class="lang-en">60 offline field utilities: 10 Sensors, 10 Nav, 10 Geodesy, 10 Solar, 10 SAR &amp; 10 COGO, 10 Nav &amp; Land Ops, 10 Geodesy/Cut-Fill/RF Fresnel, 10 Solar/Astro/Weather, 10 Emergency SAR &amp; Survey RAB.</p></div>
       <div class="card v5"><h3><code>09 // GEO</code> — GeoTag &amp; Kavling Pro</h3><p class="lang-id">Kamera stempel 5 template + WA Card, upload Custom PNG Logo perusahaan, Before/After perbandingan proyek, Batch EXIF/GPX/CSV, &amp; Laporan Ukur Patok Batas.</p><p class="lang-en">5 watermark templates + WA Share Card, Custom Brand PNG Logo upload, Before/After report, Batch EXIF/GPX/CSV, &amp; 4–8 Stake Land Parcel Report.</p></div>
     </div>
   </section>
@@ -4070,39 +4331,40 @@
       <article class="skill-card" data-gcat="APEXAI" data-accent="cyan"><div class="skill-head"><span class="skill-num">GEN-X #17</span><span class="skill-loc">MULTI-SWARM</span></div><h3>GX-17 &bull; Multi-Drone Swarm Coordinator</h3><div class="skill-desc"><span class="lang-id">Bagi area survei raksasa untuk 2–6 armada drone sekaligus dengan lapisan ketinggian bertingkat (dekonflik 4D) &amp; sinkronisasi arsip misi ZIP.</span><span class="lang-en">Splits massive survey zones across 2–6 aircraft in parallel with 4D deconflicted altitude layers and synchronized batch export.</span></div></article>
       <article class="skill-card" data-gcat="APEXGEO" data-accent="purple"><div class="skill-head"><span class="skill-num">GEN-X #18</span><span class="skill-loc">RTK / ASPRS</span></div><h3>GX-18 &bull; RTK/PPK Precision &amp; ASPRS Standards</h3><div class="skill-desc"><span class="lang-id">Simulasikan anggaran galat horizontal/vertikal (RMSE CE90/LE90), panjang baseline stasiun RTK, serta kelas ketelitian peta geospasial profesional ASPRS.</span><span class="lang-en">Models horizontal/vertical RMSE (CE90/LE90), RTK baseline decay and compliance against ASPRS geospatial accuracy classes.</span></div></article>
       <article class="skill-card" data-gcat="APEX3D" data-accent="cyan"><div class="skill-head"><span class="skill-num">GEN-X #19</span><span class="skill-loc">TOWER 3D</span></div><h3>GX-19 &bull; 3D Tower, Pylon &amp; Wind Turbine Inspector</h3><div class="skill-desc"><span class="lang-id">Buat cincin orbit bertingkat vertikal &amp; lintasan bilah miring untuk inspeksi menara telekomunikasi, jaringan transmisi SUTET, cerobong, &amp; turbin angin.</span><span class="lang-en">Creates stacked standoff orbit rings and blade-pitch passes for telecom towers, high-voltage pylons, chimneys and turbines.</span></div></article>
-      <article class="skill-card" data-gcat="APEXAI" data-accent="purple"><div class="skill-head"><span class="skill-num">GEN-X #20</span><span class="skill-loc">AI COMPUTE</span></div><h3>GX-20 &bull; AI Mission Intelligence &amp; Compute Studio</h3><div class="skill-desc"><span class="lang-id">Prediksi skor kompleksitas misi, kebutuhan RAM/GPU komputer kantor, estimasi durasi olah ortofoto dan saran optimasi jendela cuaca.</span><span class="lang-en">Predicts mission complexity score, workstation RAM/GPU/processing time requirements and automated weather-window recommendations.</span></div></article>
+      <article class="skill-card" data-gcat="APEXAI" data-accent="purple"><div class="skill-head"><span class="skill-num">GEN-X #20</span><span class="skill-loc">AI COMPUTE</span></div><h3>GX-20 &bull; AI Mission Intelligence &amp; Compute Studio</h3><div class="skill-desc"><span class="lang-id">Prediksi skor kompleksitas misi, kebutuhan RAM/GPU komputer kantor, estimasi durasi olah ortofoto  dan saran optimasi jendela cuaca.</span><span class="lang-en">Predicts mission complexity score, workstation RAM/GPU/processing time requirements and automated weather-window recommendations.</span></div></article>
     </div>
   </section>
 
   <!-- SECTION 07: 50-IN-1 PRO FIELD TOOLKIT EXPLORER -->
   <section class="section reveal" id="sec-toolkit50">
     <div class="section-head">
-      <h2 class="section-title">// 07. 50-IN-1 OFFLINE FIELD PRO TOOLKIT EXPLORER</h2>
-      <span class="stat-pill green" id="tkVisibleBadge">Showing 50 / 50 tools</span>
+      <h2 class="section-title">// 07. 60-IN-1 OFFLINE FIELD PRO &amp; COGO TOOLKIT EXPLORER</h2>
+      <span class="stat-pill green" id="tkVisibleBadge">Showing 60 / 60 tools</span>
     </div>
 
     <div class="bilingual-grid">
       <div class="lang-box lang-id">
-        <span class="lang-tag id">Bahasa Indonesia — 50 Alat Lapangan Tanpa Sinyal</span>
-        Tab <strong><code>TOOLS // TOOLKIT PRO 50</code></strong> berisi 50 perkakas teknik sipil, geodetik, sensor perangkat, pertanahan (<code>m² / Are / Tumbak</code>), cuaca penerbangan, hingga keadaan darurat SAR yang berjalan <strong>100% offline</strong> di lokasi terpencil tanpa kuota internet.
+        <span class="lang-tag id">Bahasa Indonesia — 60 Alat Lapangan &amp; Hitungan COGO Offline</span>
+        Tab <strong><code>TOOLS // TOOLKIT PRO 60</code></strong> berisi 60 perkakas teknik sipil, <strong>10 Kalkulator COGO Survey (#51–#60)</strong>, geodetik, sensor perangkat, pertanahan (<code>m² / Are / Tumbak</code>), cuaca penerbangan, hingga keadaan darurat SAR yang berjalan <strong>100% offline</strong> di lokasi terpencil tanpa kuota internet.
       </div>
       <div class="lang-box lang-en">
-        <span class="lang-tag en">English — 50 Offline Field Utilities</span>
-        The <strong><code>TOOLS // PRO 50 TOOLKIT</code></strong> tab packs 50 offline instruments covering hardware sensors, GPS navigation, Indonesian land valuation (<code>m²/Are/Tumbak</code>), geodesy &amp; RF Fresnel math, aviation meteorology, SAR distress cues and client RAB quotations.
+        <span class="lang-tag en">English — 60 Offline Field &amp; COGO Utilities</span>
+        The <strong><code>TOOLS // PRO 60 TOOLKIT</code></strong> tab packs 60 offline instruments including <strong>10 COGO Survey Calculators (#51–#60)</strong> covering hardware sensors, GPS navigation, Indonesian land valuation (<code>m²/Are/Tumbak</code>), geodesy &amp; RF Fresnel math, aviation meteorology, SAR distress cues and client RAB quotations.
       </div>
     </div>
 
     <div class="filter-panel no-print" style="margin-top:14px;">
       <div class="search-row">
-        <input type="text" id="tkSearchInput" class="search-input" placeholder="Search 50 tools (e.g., compass, utm, tumbak, fresnel, cut fill, kiblat, morse, rab, barometer)..." oninput="filterToolkit()">
+        <input type="text" id="tkSearchInput" class="search-input" placeholder="Search 60 tools &amp; COGO (e.g., compass, utm, bowditch, curve, kavling, fresnel, cut fill, zenith, rab)..." oninput="filterToolkit()">
       </div>
       <div class="chip-row" id="tkChips">
-        <button class="chip active" data-tkcat="ALL" onclick="setToolkitFilter('ALL')">All 50 Tools</button>
+        <button class="chip active" data-tkcat="ALL" onclick="setToolkitFilter('ALL')">All 60 Tools</button>
         <button class="chip" data-tkcat="SENSORS" onclick="setToolkitFilter('SENSORS')">#01–#10 Sensors</button>
         <button class="chip" data-tkcat="NAVLAND" onclick="setToolkitFilter('NAVLAND')">#11–#20 Nav &amp; Land</button>
         <button class="chip" data-tkcat="GEODESY" onclick="setToolkitFilter('GEODESY')">#21–#30 Geodesy &amp; RF</button>
         <button class="chip" data-tkcat="SOLAR" onclick="setToolkitFilter('SOLAR')">#31–#40 Solar &amp; Weather</button>
         <button class="chip" data-tkcat="SAFETY" onclick="setToolkitFilter('SAFETY')">#41–#50 SAR &amp; RAB Ops</button>
+        <button class="chip" data-tkcat="COGO" onclick="setToolkitFilter('COGO')">📐 #51–#60 COGO Survey</button>
       </div>
     </div>
 
@@ -4162,6 +4424,17 @@
       <div class="tk-item" data-tkcat="SAFETY"><div class="tk-num">#48 SAR / OPS</div><div class="tk-name">World Clock (WIB/WITA/WIT/UTC/Epoch)</div><div class="tk-sub">Time zone sync &amp; Unix timestamps for logs</div></div>
       <div class="tk-item" data-tkcat="SAFETY"><div class="tk-num">#49 SAR / OPS</div><div class="tk-name">Project Quotation / RAB Cost Calculator</div><div class="tk-sub">Price drone mapping tenders &amp; field days</div></div>
       <div class="tk-item" data-tkcat="SAFETY"><div class="tk-num">#50 SAR / OPS</div><div class="tk-name">Full Dossier Diagnostic Exporter</div><div class="tk-sub">Generate complete sensor + GNSS site report</div></div>
+      <!-- #51-#60 COGO & Survey Engineering -->
+      <div class="tk-item" data-tkcat="COGO"><div class="tk-num">#51 COGO</div><div class="tk-name">Distance &amp; Bearing Calculator (WCB)</div><div class="tk-sub">Inverse distance, dN/dE &amp; Whole Circle Bearing between 2 points</div></div>
+      <div class="tk-item" data-tkcat="COGO"><div class="tk-num">#52 COGO</div><div class="tk-name">Polar Radiation Coordinate Solver</div><div class="tk-sub">Compute North/East target stakeout coordinates from distance &amp; angle</div></div>
+      <div class="tk-item" data-tkcat="COGO"><div class="tk-num">#53 COGO</div><div class="tk-name">Circle Radius &amp; Arc Solver (CC / CSP)</div><div class="tk-sub">Solve 3-point tank/silo center coordinates, radius &amp; arc points</div></div>
+      <div class="tk-item" data-tkcat="COGO"><div class="tk-num">#54 COGO</div><div class="tk-name">Vertical Height Solver (Zenith VA / OT-OB)</div><div class="tk-sub">Compute tower, tree &amp; building height via zenith trigonometry</div></div>
+      <div class="tk-item" data-tkcat="COGO"><div class="tk-num">#55 COGO</div><div class="tk-name">Bowditch Closed Traverse Adjustment</div><div class="tk-sub">Balance polygon traverse misclosure &amp; precision accuracy ratio</div></div>
+      <div class="tk-item" data-tkcat="COGO"><div class="tk-num">#56 COGO</div><div class="tk-name">Horizontal Road Curve (PC / PI / PT / STA)</div><div class="tk-sub">Compute highway curve radius, tangent, arc length &amp; STA chainage</div></div>
+      <div class="tk-item" data-tkcat="COGO"><div class="tk-num">#57 COGO</div><div class="tk-name">Bearing Intersection &amp; Chainage Offset</div><div class="tk-sub">Two-bearing intersection GDOP &amp; perpendicular STA stakeout offset</div></div>
+      <div class="tk-item" data-tkcat="COGO"><div class="tk-num">#58 COGO</div><div class="tk-name">Parcel Subdivision &amp; Kavling Area Splitter</div><div class="tk-sub">Split land polygons by target area &amp; export cut-boundary coordinates</div></div>
+      <div class="tk-item" data-tkcat="COGO"><div class="tk-num">#59 COGO</div><div class="tk-name">SAR Search Grid &amp; Radar Sector Fan FOV</div><div class="tk-sub">Generate A1/B1 SAR grids &amp; directional camera/radar FOV sectors</div></div>
+      <div class="tk-item" data-tkcat="COGO"><div class="tk-num">#60 COGO</div><div class="tk-name">Solar Shadow &amp; 3D Obstacle Clearance</div><div class="tk-sub">Model building/tower shadow length &amp; safe 3D drone flight envelope</div></div>
     </div>
   </section>
 
@@ -4247,14 +4520,14 @@
     <div class="grid-3">
       <div class="card v5"><h3>A. Onboard Waypoint / Wayline</h3><div class="lang-id"><ol><li>Gunakan APK sesuai seri drone (<code>Pro V5</code> / <code>Old V4</code>).</li><li>Pastikan Safety Gate hijau, lalu tekan <code>Upload KMZ &amp; Start Mission (SDK)</code>. Kontrol penuh <code>Pause</code>, <code>Resume</code>, <code>Stop</code> atau <code>RTH</code>.</li></ol></div><div class="lang-en"><ol><li>Confirm matching APK tier (<code>Pro V5</code> / <code>Old V4</code>).</li><li>Verify green Safety Gate, then tap <code>Upload KMZ &amp; Start Mission (SDK)</code> with live Pause/Resume/RTH.</li></ol></div></div>
       <div class="card v4"><h3>B. Closed-Loop Virtual Stick</h3><div class="lang-id"><ol><li>Untuk <strong>Mini 4 Pro (RC-N2/N3), Mini 3/3 Pro</strong> (V5) &amp; <strong>Air 2S, Air 2, Mini 2, SE, Mini 1, Spark</strong> (V4).</li><li>Wajib GPS &ge;10 satelit, baterai &ge;40%, mode RC Normal. Geser switch ke Sport untuk ambil alih instan.</li></ol></div><div class="lang-en"><ol><li>Supports <strong>Mini 4 Pro (RC-N2/N3), Mini 3/3 Pro</strong> (V5) &amp; <strong>Air 2S/Air 2/Mini 1-SE-2/Spark</strong> (V4).</li><li>Requires GNSS &ge;10 sats &amp; Normal switch; flip to Sport anytime for manual takeover.</li></ol></div></div>
-      <div class="card kmz"><h3>C. 1-Tap WPML KMZ + Simulator</h3><div class="lang-id"><ol><li>Gunakan <code>Deploy / Share KMZ</code> ke folder slot DJI Fly (Android SAF) atau Pilot 2.</li><li>Tidak membawa drone? Uji lengkap di <strong>Built-in Simulator Mode</strong> tanpa hardware fisik!</li></ol></div><div class="lang-en"><ol><li>Deploy WPML <code>.kmz</code> directly into DJI Fly SAF slots or Pilot 2 folders.</li><li>Test &amp; rehearse missions anywhere offline inside the <strong>Built-in Simulator Mode</strong>!</li></ol></div></div>
+      <div class="card kmz"><h3>C. 1-Tap WPML KMZ + Simulator</h3><div class="lang-id"><ol><li>Gunakan <code>Deploy / Share KMZ</code> dengan <strong>Auto-Timpa &amp; Match Namespace Slot Drone + Pulihkan Backup</strong> (Android SAF / Staging RC 2).</li><li>Tidak membawa drone? Uji lengkap di <strong>Built-in Simulator Mode</strong> tanpa hardware fisik!</li></ol></div><div class="lang-en"><ol><li>Deploy WPML <code>.kmz</code> with <strong>Auto-Overwrite, Slot Namespace Auto-Match &amp; Backup Restore</strong> into DJI Fly / Pilot 2.</li><li>Test &amp; rehearse missions anywhere offline inside the <strong>Built-in Simulator Mode</strong>!</li></ol></div></div>
     </div>
 
     <div class="card" id="sec-sta" style="margin-top:15px; border-top:3px solid var(--cyan);">
       <h3>🎬 <span class="lang-id-inline">Tab <code>STA</code> — Stasiun Koridor SRT &amp; Offline MP4 Muxer</span><span class="lang-en-inline"><code>STA</code> Tab — Corridor SRT Stationing &amp; Offline MP4 Muxer</span></h3>
       <div class="bilingual-grid">
-        <div class="lang-box lang-id"><p>Muat file <code>.srt</code> DJI atau ekstrak langsung track telemetry dari video <code>.mp4</code>, ketuk titik STA awal dengan <code>⌖ Pick</code>, hitung <code>STA KM+m</code> otomatis beserta kecepatan/elevasi, lalu ekspor <code>*_with_STA.srt</code> atau gabungkan ke dalam <code>.mp4</code> secara offline di HP!</p></div>
-        <div class="lang-box lang-en"><p>Load DJI <code>.srt</code> logs or extract embedded subtitle streams from <code>.mp4</code> video, pick your starting centerline anchor, compute continuous <code>STA KM+m</code> chainage and mux directly into MP4 offline on Android.</p></div>
+        <div class="lang-box lang-id"><p>Muat file <code>.srt</code> DJI atau ekstrak langsung track telemetry dari video <code>.mp4</code> (<strong>DJI Lito X1, Mini 5 Pro, Mavic 4, Air 3S</strong>), tempel Lat/Lon dari clipboard atau ketuk <code>⌖ Pick</code>, hitung <code>STA KM+m</code> otomatis beserta kecepatan/elevasi, lalu ekspor <code>*_with_STA.srt</code> atau gabungkan ke dalam <code>.mp4</code> secara offline di HP!</p></div>
+        <div class="lang-box lang-en"><p>Load DJI <code>.srt</code> logs or extract embedded subtitle streams directly from <code>.mp4</code> video (<strong>DJI Lito X1, Mini 5 Pro, Mavic 4, Air 3S</strong>), paste Lat/Lon or tap <code>⌖ Pick</code>, compute continuous <code>STA KM+m</code> chainage and mux directly into MP4 offline on Android.</p></div>
       </div>
     </div>
   </section>
@@ -4269,8 +4542,8 @@
     <div class="grid-2">
       <div class="card green">
         <h3>🌐 Dwi-Bahasa Instan (Indonesia ↔ English)</h3>
-        <div class="lang-id"><p>Ganti bahasa aplikasi antara <strong>Bahasa Indonesia</strong> dan <strong>English</strong> kapan saja lewat ikon bendera/bahasa — seluruh menu antarmuka (9 tab, dialog, toolkit 50, hingga label peta) otomatis menyesuaikan bahasa pilihan.</p></div>
-        <div class="lang-en"><p>Switch the entire interface instantaneously between <strong>Bahasa Indonesia</strong> and <strong>English</strong> across all 9 tactical tabs, dialogs, 50 field tools and map controls.</p></div>
+        <div class="lang-id"><p>Ganti bahasa aplikasi antara <strong>Bahasa Indonesia</strong> dan <strong>English</strong> kapan saja lewat ikon bendera/bahasa — seluruh menu antarmuka (9 tab, dialog, toolkit 60, hingga label peta) otomatis menyesuaikan bahasa pilihan.</p></div>
+        <div class="lang-en"><p>Switch the entire interface instantaneously between <strong>Bahasa Indonesia</strong> and <strong>English</strong> across all 9 tactical tabs, dialogs, 60 field &amp; COGO tools and map controls.</p></div>
       </div>
 
       <div class="card kmz">
@@ -4406,6 +4679,7 @@
     <div class="bgm-status" id="bgmStatus">Loading bgm.mp3...</div>
   </div>
   <div class="bgm-controls">
+    <button class="bgm-min-btn" id="bgmMinBtn" onclick="toggleBgmMinimize()" title="Minimize / Expand BGM">−</button>
     <button class="bgm-icon-btn" id="bgmPlayBtn" onclick="toggleBgmPlayback()" title="Play / Pause">▶</button>
     <button class="bgm-icon-btn" id="bgmMuteBtn" onclick="toggleBgmMute()" title="Mute / Unmute">🔊</button>
     <input type="range" class="bgm-vol" id="bgmVolSlider" min="0" max="1" step="0.05" value="0.45" aria-label="BGM Volume">
@@ -4483,21 +4757,34 @@
     }
   }
 
-  // 5. Massive Full-Motion Aerospace Canvas: 3D Wireframe Terrain + Supersonic Stealth Jets + Drone Swarm
+  // 5. Massive Full-Motion Aerospace Canvas: Gyro-Driven 3D Terrain + Supersonic Stealth Jets + Drone Swarm
   var bgCanvas = document.getElementById('hudBackdropCanvas');
   var bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
   var bgPhase = 0;
   var bgParticles = [];
   for (var bp = 0; bp < 42; bp++) {
     bgParticles.push({
-      x: Math.random(),
-      y: Math.random(),
+      x: Math.random(), y: Math.random(),
       vx: (Math.random() - 0.5) * 0.016,
       vy: -0.007 - Math.random() * 0.014,
       r: 1.0 + Math.random() * 1.9,
       c: bp % 3 === 0 ? '#00E5FF' : (bp % 3 === 1 ? '#8B5CF6' : '#F5B731')
     });
   }
+
+  window._oktoSensor = {
+    roll: 0, pitch: 0, heading: null,
+    targetRoll: 0, targetPitch: 0,
+    baseBeta: null, baseGamma: null,
+    hwActive: false, enabled: true, shakeCooldown: 0
+  };
+
+  window.oktoHaptic = function(pattern) {
+    if (prefersReduced) return;
+    try {
+      if (navigator && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
+    } catch (e) {}
+  };
 
   var bgJets = [
     { callsign: 'VIPER-01 // M1.4', baseY: 0.17, speed: 0.125, phase: 0.08, ampY: 0.055, freq: 1.8, dir: 1, color: '#00E5FF', abColor: '#F5B731', scale: 1.05, trail: [] },
@@ -4524,7 +4811,7 @@
         y: baseY + offsetIdx * 0.048,
         vx: 0.58 + (fi === 0 ? 0.02 : 0),
         vy: -0.055 + offsetIdx * 0.012,
-        scale: 1.25 - Math.abs(offsetIdx) * 0.12,
+        scale: 1.22 - Math.abs(offsetIdx) * 0.12,
         trail: [],
         shocked: false
       });
@@ -4537,10 +4824,7 @@
         var frac = ti / trailPts.length;
         ctx.strokeStyle = shockColor || ('rgba(0, 229, 255, ' + (frac * 0.28).toFixed(3) + ')');
         ctx.lineWidth = Math.max(0.8, frac * 2.1 * scale);
-        ctx.beginPath();
-        ctx.moveTo(trailPts[ti - 1].x, trailPts[ti - 1].y);
-        ctx.lineTo(trailPts[ti].x, trailPts[ti].y);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(trailPts[ti - 1].x, trailPts[ti - 1].y); ctx.lineTo(trailPts[ti].x, trailPts[ti].y); ctx.stroke();
       }
     }
     ctx.save();
@@ -4548,7 +4832,6 @@
     ctx.rotate(angle);
     ctx.scale(scale, scale);
 
-    // Dual Afterburner Plasma Cones
     var plumeLen = 22 + flicker * 14;
     var grad = ctx.createLinearGradient(-16, 0, -16 - plumeLen, 0);
     grad.addColorStop(0, '#FFFFFF');
@@ -4558,35 +4841,18 @@
     ctx.beginPath(); ctx.moveTo(-14, -4.2); ctx.lineTo(-14 - plumeLen, -3.2); ctx.lineTo(-14, -1.8); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-14, 1.8); ctx.lineTo(-14 - plumeLen, 3.2); ctx.lineTo(-14, 4.2); ctx.closePath(); ctx.fill();
 
-    // Swept Stealth Delta Airframe
     ctx.fillStyle = 'rgba(11, 18, 36, 0.92)';
     ctx.strokeStyle = bodyColor;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(24, 0);        // nose needle
-    ctx.lineTo(6, 4.5);       // forward fuselage
-    ctx.lineTo(-8, 22);       // starboard wingtip
-    ctx.lineTo(-16, 19);      // wing trailing edge
-    ctx.lineTo(-13, 6.5);     // tail root
-    ctx.lineTo(-22, 11);      // right stabilizer
-    ctx.lineTo(-20, 4);       // exhaust nozzle
-    ctx.lineTo(-15, 0);       // center tail sting
-    ctx.lineTo(-20, -4);
-    ctx.lineTo(-22, -11);     // left stabilizer
-    ctx.lineTo(-13, -6.5);
-    ctx.lineTo(-16, -19);
-    ctx.lineTo(-8, -22);      // port wingtip
-    ctx.lineTo(6, -4.5);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
+    ctx.moveTo(24, 0); ctx.lineTo(6, 4.5); ctx.lineTo(-8, 22); ctx.lineTo(-16, 19);
+    ctx.lineTo(-13, 6.5); ctx.lineTo(-22, 11); ctx.lineTo(-20, 4); ctx.lineTo(-15, 0);
+    ctx.lineTo(-20, -4); ctx.lineTo(-22, -11); ctx.lineTo(-13, -6.5); ctx.lineTo(-16, -19);
+    ctx.lineTo(-8, -22); ctx.lineTo(6, -4.5);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    // Cockpit Canopy Tint
     ctx.fillStyle = 'rgba(245, 183, 49, 0.72)';
-    ctx.beginPath();
-    ctx.ellipse(9, 0, 5.8, 2.1, 0, 0, Math.PI * 2);
-    ctx.fill();
-
+    ctx.beginPath(); ctx.ellipse(9, 0, 5.8, 2.1, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
 
     if (callsign) {
@@ -4611,7 +4877,7 @@
     window.addEventListener('resize', resizeBgCanvas);
   }
 
-  // 6. Upgraded HiDPI Live Drone Mission + 0°-360° Azimuth + Jet Escort Canvas
+  // 6. Upgraded HiDPI Live Drone Mission + 0°-360° Azimuth + Gyro Hardware Fusion
   var hCanvas = document.getElementById('heroMissionCanvas');
   var hCtx = hCanvas ? hCanvas.getContext('2d') : null;
   var fHudCompassCanvas = document.getElementById('fhudCompassCanvas');
@@ -4634,7 +4900,7 @@
   if (fHudCompassCanvas && fHudCompassCtx) {
     var hDpr = Math.min(2, window.devicePixelRatio || 1);
     fHudCompassCanvas.width = 360 * hDpr;
-    fHudCompassCanvas.height = 24 * hDpr;
+    fHudCompassCanvas.height = 18 * hDpr;
     fHudCompassCtx.setTransform(hDpr, 0, 0, hDpr, 0, 0);
   }
 
@@ -4691,6 +4957,7 @@
 
   window.triggerJetFlyby = function() {
     if (prefersReduced) return;
+    window.oktoHaptic([22, 32, 50]);
     spawnBgJetPass(true);
     heroJet.active = true;
     heroJet.progress = 0;
@@ -4704,13 +4971,14 @@
       bar.classList.add('flyby-active');
       clearTimeout(window._flybyTimer);
       window._flybyTimer = setTimeout(function() {
-        bar.textContent = 'LOCK // WPML V3 • 39 DRONES • 20 GEN-X • 0 ADS IN FLIGHT • OKTO V.9.18';
+        bar.textContent = 'LOCK // WPML V3 • 39 DRONES • 20 GEN-X • 60 TOOLS • 0 ADS IN FLIGHT';
         bar.classList.remove('flyby-active');
       }, 2400);
     }
   };
 
   window.cycleFighterHud = function() {
+    window.oktoHaptic(10);
     var cur = document.documentElement.getAttribute('data-hud-mode') || 'full';
     var next = cur === 'full' ? 'minimal' : (cur === 'minimal' ? 'off' : 'full');
     document.documentElement.setAttribute('data-hud-mode', next);
@@ -4720,6 +4988,86 @@
       btn.textContent = next === 'full' ? '🎯 HUD' : (next === 'minimal' ? '🎯 HUD MIN' : '🎯 HUD OFF');
     }
   };
+
+  window.recalibrateGyro = function() {
+    window._oktoSensor.baseBeta = null;
+    window._oktoSensor.baseGamma = null;
+    window._oktoSensor.targetRoll = 0;
+    window._oktoSensor.targetPitch = 0;
+    window.oktoHaptic(14);
+  };
+
+  function bindHardwareMotionListeners() {
+    if (window._oktoGyroBound) return;
+    window._oktoGyroBound = true;
+    window.addEventListener('deviceorientation', function(e) {
+      var s = window._oktoSensor;
+      if (!s.enabled || e.gamma === null || e.beta === null) return;
+      s.hwActive = true;
+      document.documentElement.classList.add('gyro-live');
+      if (s.baseBeta === null || s.baseGamma === null) {
+        s.baseBeta = e.beta;
+        s.baseGamma = e.gamma;
+      }
+      var relRoll = e.gamma - s.baseGamma;
+      var relPitch = e.beta - s.baseBeta;
+      s.targetRoll = Math.max(-35, Math.min(35, relRoll));
+      s.targetPitch = Math.max(-30, Math.min(30, relPitch));
+      if (typeof e.webkitCompassHeading === 'number' && isFinite(e.webkitCompassHeading)) {
+        s.heading = e.webkitCompassHeading;
+      } else if (typeof e.alpha === 'number' && isFinite(e.alpha)) {
+        s.heading = (360 - e.alpha) % 360;
+      }
+    }, true);
+
+    var lastAx = 0, lastAy = 0, lastAz = 0, haveAcc = false;
+    window.addEventListener('devicemotion', function(e) {
+      var s = window._oktoSensor;
+      if (!s.enabled || !e.accelerationIncludingGravity) return;
+      var a = e.accelerationIncludingGravity;
+      var ax = a.x || 0, ay = a.y || 0, az = a.z || 0;
+      if (haveAcc) {
+        var delta = Math.hypot(ax - lastAx, ay - lastAy, az - lastAz);
+        var now = Date.now();
+        if (delta > 21 && now - s.shakeCooldown > 3500) {
+          s.shakeCooldown = now;
+          window.triggerJetFlyby();
+        }
+      }
+      lastAx = ax; lastAy = ay; lastAz = az; haveAcc = true;
+    }, true);
+  }
+
+  window.toggleGyroSensor = function() {
+    var s = window._oktoSensor;
+    window.oktoHaptic(12);
+    if (!s.enabled) {
+      s.enabled = true;
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().then(function(state) {
+          if (state === 'granted') bindHardwareMotionListeners();
+        }).catch(function() {});
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          try { DeviceMotionEvent.requestPermission().catch(function() {}); } catch (err) {}
+        }
+      } else {
+        bindHardwareMotionListeners();
+      }
+      window.recalibrateGyro();
+    } else if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function' && !s.hwActive) {
+      DeviceOrientationEvent.requestPermission().then(function(state) {
+        if (state === 'granted') { bindHardwareMotionListeners(); window.recalibrateGyro(); }
+      }).catch(function() {});
+    } else {
+      s.enabled = false;
+      s.targetRoll = 0; s.targetPitch = 0;
+      document.documentElement.classList.remove('gyro-live');
+    }
+  };
+
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+    bindHardwareMotionListeners();
+  }
 
   function drawHeroFrame(ts) {
     if (!document.hidden && hCtx) {
@@ -4731,16 +5079,29 @@
       bgPhase += dt * (0.65 + sBoost);
       if (modeSwitchFlash > 0) modeSwitchFlash = Math.max(0, modeSwitchFlash - dt * 2.4);
 
+      // Smooth Sensor Fusion (Hardware Gyro or Pointer/Ambient Fallback)
+      var sens = window._oktoSensor;
+      if (!sens.hwActive && sens.enabled) {
+        var ptrObj = window._oktoPointer || { active: false };
+        if (ptrObj.active) {
+          sens.targetRoll = ((ptrObj.x / Math.max(1, window.innerWidth)) - 0.5) * 14;
+          sens.targetPitch = ((ptrObj.y / Math.max(1, window.innerHeight)) - 0.5) * 10;
+        } else {
+          sens.targetRoll = Math.sin(ts * 0.0008) * 3.2;
+          sens.targetPitch = Math.cos(ts * 0.0006) * 2.1;
+        }
+      }
+      sens.roll += (sens.targetRoll - sens.roll) * 0.14;
+      sens.pitch += (sens.targetPitch - sens.pitch) * 0.14;
+
       var W = 480, H = 250;
       hCtx.clearRect(0, 0, W, H);
 
-      // Subtle Radar Grid Background
       hCtx.strokeStyle = 'rgba(0, 229, 255, 0.08)';
       hCtx.lineWidth = 1;
       for (var gx = 30; gx < W; gx += 35) { hCtx.beginPath(); hCtx.moveTo(gx, 0); hCtx.lineTo(gx, H); hCtx.stroke(); }
       for (var gy = 25; gy < H; gy += 35) { hCtx.beginPath(); hCtx.moveTo(0, gy); hCtx.lineTo(W, gy); hCtx.stroke(); }
 
-      // Rotating Tactical Radar Sweep
       var radAng = ts * 0.0016;
       hCtx.save();
       hCtx.translate(W - 44, 38);
@@ -4750,7 +5111,6 @@
       hCtx.fillStyle = 'rgba(0, 229, 255, 0.18)'; hCtx.fill();
       hCtx.restore();
 
-      // Compass Rose Bearing Indicator (0°-360°)
       hCtx.save();
       hCtx.translate(42, 38);
       hCtx.strokeStyle = 'rgba(245, 183, 49, 0.35)';
@@ -4764,7 +5124,6 @@
       hCtx.fillText(String(heroAzimuthDeg).padStart(3, '0') + '°', -12, 31);
       hCtx.restore();
 
-      // Pulsing User GPS dot
       var pulseR = 6 + Math.sin(ts * 0.005) * 3;
       hCtx.beginPath(); hCtx.arc(46, H - 32, pulseR + 6, 0, Math.PI * 2);
       hCtx.fillStyle = 'rgba(0, 229, 255, 0.14)'; hCtx.fill();
@@ -4810,7 +5169,6 @@
         for (var p = 1; p < pts.length; p++) hCtx.lineTo(pts[p][0], pts[p][1]);
         hCtx.stroke();
 
-        // Start WPT #1 marker
         hCtx.beginPath(); hCtx.arc(pts[0][0], pts[0][1], 4.5, 0, Math.PI * 2);
         hCtx.fillStyle = '#F5B731'; hCtx.fill();
 
@@ -4822,13 +5180,10 @@
         headingRad = Math.atan2(pts[idx + 1][1] - pts[idx][1], pts[idx + 1][0] - pts[idx][0]);
 
         var flashA = 0.14 + 0.16 * Math.abs(Math.sin(heroT * Math.PI * 16));
-        hCtx.save();
-        hCtx.translate(droneX, droneY);
-        hCtx.rotate(headingRad);
+        hCtx.save(); hCtx.translate(droneX, droneY); hCtx.rotate(headingRad);
         hCtx.fillStyle = 'rgba(34, 197, 94, ' + flashA.toFixed(2) + ')';
         hCtx.strokeStyle = '#22C55E'; hCtx.lineWidth = 1;
-        hCtx.fillRect(-16, -12, 32, 24);
-        hCtx.strokeRect(-16, -12, 32, 24);
+        hCtx.fillRect(-16, -12, 32, 24); hCtx.strokeRect(-16, -12, 32, 24);
         hCtx.restore();
       } else if (currentHeroMode === 'orbit') {
         var cx = W * 0.53, cy = H * 0.5;
@@ -4839,13 +5194,10 @@
         hCtx.fillStyle = 'rgba(245, 183, 49, 0.35)'; hCtx.strokeStyle = '#F5B731';
         hCtx.fillRect(cx - 12, cy - 12, 24, 24); hCtx.strokeRect(cx - 12, cy - 12, 24, 24);
         var ang = heroT * Math.PI * 2;
-        droneX = cx + 90 * Math.cos(ang);
-        droneY = cy + 46 * Math.sin(ang);
+        droneX = cx + 90 * Math.cos(ang); droneY = cy + 46 * Math.sin(ang);
         headingRad = Math.atan2(cy - droneY, cx - droneX);
-        hCtx.strokeStyle = 'rgba(34, 197, 94, 0.55)';
-        hCtx.setLineDash([4, 3]);
-        hCtx.beginPath(); hCtx.moveTo(droneX, droneY); hCtx.lineTo(cx, cy); hCtx.stroke();
-        hCtx.setLineDash([]);
+        hCtx.strokeStyle = 'rgba(34, 197, 94, 0.55)'; hCtx.setLineDash([4, 3]);
+        hCtx.beginPath(); hCtx.moveTo(droneX, droneY); hCtx.lineTo(cx, cy); hCtx.stroke(); hCtx.setLineDash([]);
       } else if (currentHeroMode === 'dem') {
         hCtx.beginPath(); hCtx.moveTo(40, 210);
         for (var x = 40; x <= 440; x += 12) {
@@ -4887,32 +5239,27 @@
         headingRad = Math.atan2(bPts[bNext][1] - bPts[bIdx][1], bPts[bNext][0] - bPts[bIdx][0]);
       }
 
-      // Glowing Ion Trail
       heroTrail.push({ x: droneX, y: droneY });
       if (heroTrail.length > 26) heroTrail.shift();
       for (var tr = 1; tr < heroTrail.length; tr++) {
         var alpha = (tr / heroTrail.length) * 0.55;
         hCtx.strokeStyle = 'rgba(245, 183, 49, ' + alpha.toFixed(2) + ')';
         hCtx.lineWidth = (tr / heroTrail.length) * 3.0;
-        hCtx.beginPath();
-        hCtx.moveTo(heroTrail[tr - 1].x, heroTrail[tr - 1].y);
-        hCtx.lineTo(heroTrail[tr].x, heroTrail[tr].y);
-        hCtx.stroke();
+        hCtx.beginPath(); hCtx.moveTo(heroTrail[tr - 1].x, heroTrail[tr - 1].y); hCtx.lineTo(heroTrail[tr].x, heroTrail[tr].y); hCtx.stroke();
       }
 
-      // Sleek Fighter-Jet Escort Sweeping Across Hero Canvas
+      // Escort Fighter Jet Sweeping Hero Radar with Subtle Gyro Vertical Offset
       heroJet.progress = (heroJet.progress + dt * 0.14) % 1.35;
       if (heroJet.progress <= 1.05) {
         var jx = -24 + heroJet.progress * (W + 48);
-        var jy = 58 - heroJet.progress * 26 + Math.sin(heroJet.progress * 7) * 9;
+        var jy = 58 - heroJet.progress * 26 + Math.sin(heroJet.progress * 7) * 9 + sens.pitch * 0.45;
         heroJet.trail.push({ x: jx, y: jy });
         if (heroJet.trail.length > 18) heroJet.trail.shift();
-        drawStealthJet(hCtx, jx, jy, -0.06, 0.56, '#00E5FF', '#F5B731', Math.sin(ts * 0.04) * 0.5 + 0.5, 'ESCORT', heroJet.trail);
+        drawStealthJet(hCtx, jx, jy, -0.06 + sens.roll * 0.005, 0.56, '#00E5FF', '#F5B731', Math.sin(ts * 0.04) * 0.5 + 0.5, 'ESCORT', heroJet.trail);
       } else {
         heroJet.trail = [];
       }
 
-      // Interactive Click-to-Ping Radar Rings
       if (window._heroPings && window._heroPings.length) {
         for (var pg = window._heroPings.length - 1; pg >= 0; pg--) {
           var ping = window._heroPings[pg];
@@ -4925,7 +5272,6 @@
         }
       }
 
-      // Spinning Quad-Rotor Drone Glyph
       hCtx.save();
       hCtx.translate(droneX, droneY);
       hCtx.rotate(headingRad);
@@ -4936,13 +5282,9 @@
       var propSpin = ts * 0.025;
       var rotors = [[-7, -7], [7, -7], [-7, 7], [7, 7]];
       for (var rt = 0; rt < 4; rt++) {
-        hCtx.save();
-        hCtx.translate(rotors[rt][0], rotors[rt][1]);
-        hCtx.rotate(propSpin + rt);
-        hCtx.strokeStyle = 'rgba(248, 250, 252, 0.85)';
-        hCtx.lineWidth = 1.2;
-        hCtx.beginPath(); hCtx.moveTo(-4, 0); hCtx.lineTo(4, 0); hCtx.stroke();
-        hCtx.restore();
+        hCtx.save(); hCtx.translate(rotors[rt][0], rotors[rt][1]); hCtx.rotate(propSpin + rt);
+        hCtx.strokeStyle = 'rgba(248, 250, 252, 0.85)'; hCtx.lineWidth = 1.2;
+        hCtx.beginPath(); hCtx.moveTo(-4, 0); hCtx.lineTo(4, 0); hCtx.stroke(); hCtx.restore();
       }
       hCtx.beginPath(); hCtx.arc(0, 0, 4.2, 0, Math.PI * 2);
       hCtx.fillStyle = '#F5B731'; hCtx.fill();
@@ -4956,16 +5298,20 @@
       var shotMax = HERO_MODES[currentHeroMode].shots;
       document.getElementById('hTelePic').textContent = 'SHOTS: ' + Math.max(1, Math.round(heroT * shotMax)) + '/' + shotMax;
 
-      // Full-Screen Fighter Jets + Autonomous Drone Swarm + 3D Scrolling Terrain
+      // Full-Screen Gyro-Parallax Aerospace Theater
       if (bgCtx && bgCanvas) {
         var bw = bgCanvas.width, bh = bgCanvas.height;
         bgCtx.clearRect(0, 0, bw, bh);
 
-        var horizonY = bh * 0.61;
-        var vanishX = bw * 0.5;
+        var parX = sens.roll * 5.2;
+        var parY = sens.pitch * 3.6;
+        var horizonTilt = sens.roll * 0.65;
+        var horizonY = bh * 0.61 + parY;
+        var vanishX = bw * 0.5 + parX * 1.4;
+
         var hGlow = bgCtx.createLinearGradient(0, horizonY - 60, 0, horizonY + 80);
         hGlow.addColorStop(0, 'rgba(0, 229, 255, 0)');
-        hGlow.addColorStop(0.5, 'rgba(0, 229, 255, 0.075)');
+        hGlow.addColorStop(0.5, 'rgba(0, 229, 255, 0.08)');
         hGlow.addColorStop(1, 'rgba(139, 92, 246, 0)');
         bgCtx.fillStyle = hGlow;
         bgCtx.fillRect(0, horizonY - 60, bw, 140);
@@ -4975,7 +5321,7 @@
         for (var ray = -8; ray <= 8; ray++) {
           bgCtx.beginPath();
           bgCtx.moveTo(vanishX + ray * (bw * 0.03), horizonY);
-          bgCtx.lineTo(vanishX + ray * (bw * 0.22), bh);
+          bgCtx.lineTo(vanishX + ray * (bw * 0.22), bh + 40);
           bgCtx.stroke();
         }
         var zOffset = (bgPhase * 0.42) % 1;
@@ -4986,19 +5332,20 @@
           bgCtx.beginPath();
           for (var kx = 0; kx <= 16; kx++) {
             var pxW = (kx / 16) * bw;
+            var slope = ((kx / 16) - 0.5) * horizonTilt * (1 - depth * 0.4);
             var hill = Math.sin(kx * 0.65 + bgPhase * 1.1 + zi * 0.5) * depth * 12;
-            if (kx === 0) bgCtx.moveTo(pxW, ly + hill); else bgCtx.lineTo(pxW, ly + hill);
+            if (kx === 0) bgCtx.moveTo(pxW, ly + hill + slope); else bgCtx.lineTo(pxW, ly + hill + slope);
           }
           bgCtx.stroke();
         }
 
-        // Particle Constellation
         var ptr = window._oktoPointer || { active: false };
         for (var pIdx = 0; pIdx < bgParticles.length; pIdx++) {
           var pt = bgParticles[pIdx];
           pt.x = (pt.x + pt.vx * dt + 1) % 1;
           pt.y = (pt.y + pt.vy * dt * (1 + sBoost * 2.5) + 1) % 1;
-          var px = pt.x * bw, py = pt.y * bh;
+          var px = pt.x * bw - parX * 0.35;
+          var py = pt.y * bh - parY * 0.35;
           bgCtx.beginPath(); bgCtx.arc(px, py, pt.r, 0, Math.PI * 2);
           bgCtx.fillStyle = pt.c; bgCtx.globalAlpha = 0.28; bgCtx.fill(); bgCtx.globalAlpha = 1;
           if (ptr.active) {
@@ -5010,86 +5357,68 @@
           }
         }
 
-        // Autonomous Mapping Drone Swarm with Volumetric LiDAR Cones & Data Links
+        // Autonomous Mapping Drone Swarm (midground gyro parallax)
         var dronePos = [];
         for (var di = 0; di < bgDrones.length; di++) {
           var d = bgDrones[di];
           d.ph += dt * d.spd;
-          var dx = (d.cx + Math.cos(d.ph) * d.rx) * bw;
-          var dy = (d.cy + Math.sin(d.ph * 1.6) * d.ry) * bh;
+          var dx = (d.cx + Math.cos(d.ph) * d.rx) * bw + parX * 0.9;
+          var dy = (d.cy + Math.sin(d.ph * 1.6) * d.ry) * bh + parY * 0.9;
           dronePos.push({ x: dx, y: dy });
 
-          var scanH = 68;
-          var scanW = 30;
+          var scanH = 68, scanW = 30;
           var cGrad = bgCtx.createLinearGradient(dx, dy, dx, dy + scanH);
           cGrad.addColorStop(0, 'rgba(' + d.beamColor + ', 0.16)');
           cGrad.addColorStop(1, 'rgba(' + d.beamColor + ', 0.0)');
           bgCtx.fillStyle = cGrad;
           bgCtx.beginPath();
-          bgCtx.moveTo(dx, dy + 4);
-          bgCtx.lineTo(dx - scanW, dy + scanH);
-          bgCtx.lineTo(dx + scanW, dy + scanH);
-          bgCtx.closePath();
-          bgCtx.fill();
+          bgCtx.moveTo(dx, dy + 4); bgCtx.lineTo(dx - scanW, dy + scanH); bgCtx.lineTo(dx + scanW, dy + scanH);
+          bgCtx.closePath(); bgCtx.fill();
 
-          bgCtx.save();
-          bgCtx.translate(dx, dy);
-          bgCtx.strokeStyle = 'rgba(' + d.beamColor + ', 0.55)';
-          bgCtx.lineWidth = 1.2;
+          bgCtx.save(); bgCtx.translate(dx, dy);
+          bgCtx.strokeStyle = 'rgba(' + d.beamColor + ', 0.55)'; bgCtx.lineWidth = 1.2;
           bgCtx.beginPath(); bgCtx.moveTo(-6, -6); bgCtx.lineTo(6, 6); bgCtx.moveTo(-6, 6); bgCtx.lineTo(6, -6); bgCtx.stroke();
           bgCtx.fillStyle = (Math.floor(ts / 320) + di) % 2 === 0 ? '#22C55E' : '#F5B731';
           bgCtx.beginPath(); bgCtx.arc(0, 0, 2.4, 0, Math.PI * 2); bgCtx.fill();
           bgCtx.restore();
         }
-        bgCtx.save();
-        bgCtx.setLineDash([4, 6]);
-        bgCtx.strokeStyle = 'rgba(0, 229, 255, 0.12)';
-        bgCtx.lineWidth = 1;
+        bgCtx.save(); bgCtx.setLineDash([4, 6]); bgCtx.strokeStyle = 'rgba(0, 229, 255, 0.12)'; bgCtx.lineWidth = 1;
         for (var dl = 0; dl < dronePos.length - 1; dl++) {
-          bgCtx.beginPath();
-          bgCtx.moveTo(dronePos[dl].x, dronePos[dl].y);
-          bgCtx.lineTo(dronePos[dl + 1].x, dronePos[dl + 1].y);
-          bgCtx.stroke();
+          bgCtx.beginPath(); bgCtx.moveTo(dronePos[dl].x, dronePos[dl].y); bgCtx.lineTo(dronePos[dl + 1].x, dronePos[dl + 1].y); bgCtx.stroke();
         }
-        bgCtx.setLineDash([]);
-        bgCtx.restore();
+        bgCtx.setLineDash([]); bgCtx.restore();
 
-        // Ambient Stealth Fighter Jets Sweeping Across Sky
+        // Ambient Stealth Fighter Jets (foreground gyro parallax)
         var abFlicker = 0.5 + 0.5 * Math.sin(ts * 0.045);
         for (var ji = 0; ji < bgJets.length; ji++) {
           var j = bgJets[ji];
           j.phase += dt * j.speed;
           if (j.phase > 1.24) { j.phase = -0.22; j.trail = []; }
           var tNorm = j.phase;
-          var jx = j.dir > 0 ? tNorm * bw : (1 - tNorm) * bw;
-          var jy = (j.baseY + Math.sin(tNorm * Math.PI * j.freq) * j.ampY) * bh;
+          var jx = (j.dir > 0 ? tNorm * bw : (1 - tNorm) * bw) + parX * 1.45;
+          var jy = (j.baseY + Math.sin(tNorm * Math.PI * j.freq) * j.ampY) * bh + parY * 1.35;
           var dyDt = Math.cos(tNorm * Math.PI * j.freq) * Math.PI * j.freq * j.ampY * bh;
           var dxDt = j.dir * bw;
-          var jAng = Math.atan2(j.dir > 0 ? dyDt : dyDt, dxDt);
+          var jAng = Math.atan2(dyDt, dxDt) + sens.roll * 0.008;
           j.trail.push({ x: jx, y: jy });
           if (j.trail.length > 26) j.trail.shift();
           drawStealthJet(bgCtx, jx, jy, jAng, j.scale, j.color, j.abColor, abFlicker, j.callsign, j.trail);
         }
 
-        // On-Demand Supersonic V-Formation Squadron + Sonic Shockwave Rings
+        // Supersonic V-Formation Squadron + Shockwaves
         for (var si = flybySquadron.length - 1; si >= 0; si--) {
           var fj = flybySquadron[si];
-          fj.x += fj.vx * dt;
-          fj.y += fj.vy * dt;
-          var sx = fj.x * bw, sy = fj.y * bh;
+          fj.x += fj.vx * dt; fj.y += fj.vy * dt;
+          var sx = fj.x * bw + parX * 1.8, sy = fj.y * bh + parY * 1.5;
           fj.trail.push({ x: sx, y: sy });
           if (fj.trail.length > 32) fj.trail.shift();
-          if (!fj.shocked && fj.x > 0.45) {
-            fj.shocked = true;
-            bgShockwaves.push({ x: sx, y: sy, r: 10, life: 1.0 });
-          }
+          if (!fj.shocked && fj.x > 0.45) { fj.shocked = true; bgShockwaves.push({ x: sx, y: sy, r: 10, life: 1.0 }); }
           drawStealthJet(bgCtx, sx, sy, Math.atan2(fj.vy * bh, fj.vx * bw), fj.scale, '#F5B731', '#00E5FF', abFlicker, fj.callsign, fj.trail, 'rgba(245, 183, 49, 0.36)');
           if (fj.x > 1.3) flybySquadron.splice(si, 1);
         }
         for (var sw = bgShockwaves.length - 1; sw >= 0; sw--) {
           var sh = bgShockwaves[sw];
-          sh.r += dt * 360;
-          sh.life -= dt * 0.95;
+          sh.r += dt * 360; sh.life -= dt * 0.95;
           bgCtx.strokeStyle = 'rgba(0, 229, 255, ' + Math.max(0, sh.life * 0.48).toFixed(2) + ')';
           bgCtx.lineWidth = 2.2;
           bgCtx.beginPath(); bgCtx.arc(sh.x, sh.y, sh.r, 0, Math.PI * 2); bgCtx.stroke();
@@ -5097,47 +5426,63 @@
         }
       }
 
-      // Live Fighter-Jet Avionics HUD Compass Tape + Artificial Horizon (~10Hz DOM + smooth compass)
+      // Apply Live Gyro Spatial Tilt + Inline Topbar & Desktop HUD (~20Hz)
       if (ts - lastHudUiUpdate > 48 && !prefersReduced) {
         lastHudUiUpdate = ts;
-        var ptrX = (window._oktoPointer && window._oktoPointer.active) ? (window._oktoPointer.x / Math.max(1, window.innerWidth) - 0.5) : 0;
-        var ptrY = (window._oktoPointer && window._oktoPointer.active) ? (window._oktoPointer.y / Math.max(1, window.innerHeight) - 0.5) : 0;
-        var liveHdg = Math.round(((heroAzimuthDeg + ptrX * 26) + 360) % 360);
-        var hdgEl = document.getElementById('fhudHdgVal');
-        if (hdgEl) hdgEl.textContent = 'HDG ' + String(liveHdg).padStart(3, '0') + '° // LOCK';
+        var rootStyle = document.documentElement.style;
+        rootStyle.setProperty('--gyro-rx', (-sens.pitch * 0.16).toFixed(2) + 'deg');
+        rootStyle.setProperty('--gyro-ry', (sens.roll * 0.18).toFixed(2) + 'deg');
+        rootStyle.setProperty('--gx', Math.max(8, Math.min(92, 50 + sens.roll * 1.4)).toFixed(1) + '%');
+        rootStyle.setProperty('--gy', Math.max(8, Math.min(92, 50 + sens.pitch * 1.6)).toFixed(1) + '%');
 
-        if (fHudCompassCtx) {
-          fHudCompassCtx.clearRect(0, 0, 360, 24);
-          var centerC = 180;
-          var pxPerDeg = 3.2;
-          var minDeg = liveHdg - 56;
-          var maxDeg = liveHdg + 56;
+        var hdgSource = sens.heading !== null ? sens.heading : (heroAzimuthDeg + sens.roll * 1.5);
+        var liveHdg = Math.round(((hdgSource % 360) + 360) % 360);
+        var hdgStr = String(liveHdg).padStart(3, '0') + '°';
+
+        var hdgEl = document.getElementById('fhudHdgVal');
+        if (hdgEl) hdgEl.textContent = 'HDG ' + hdgStr + ' // LOCK';
+        var miniHdg = document.getElementById('miniHdgVal');
+        if (miniHdg) miniHdg.textContent = 'HDG ' + hdgStr;
+        var miniHor = document.getElementById('miniHorizonLine');
+        if (miniHor) miniHor.style.transform = 'rotate(' + (-sens.roll * 1.1).toFixed(1) + 'deg) translateY(' + (sens.pitch * 0.25).toFixed(1) + 'px)';
+
+        var rollStr = (sens.roll >= 0 ? '+' : '') + Math.round(sens.roll) + '°';
+        var pitchStr = (sens.pitch >= 0 ? '+' : '') + Math.round(sens.pitch) + '°';
+        var modeTxt = sens.hwActive ? 'HW GYRO LIVE' : (sens.enabled ? '3D SWAY / TILT' : 'GYRO PAUSED');
+        var heroGyroReadout = document.getElementById('heroGyroReadout');
+        if (heroGyroReadout) heroGyroReadout.textContent = modeTxt + ' • R ' + rollStr + ' / P ' + pitchStr;
+        var topGyroStat = document.getElementById('topbarGyroStat');
+        if (topGyroStat) {
+          topGyroStat.textContent = (sens.hwActive ? '📡 GYRO ' : '🛰️ 3D ') + rollStr;
+          topGyroStat.classList.toggle('live', sens.hwActive);
+        }
+        var btnGyro = document.getElementById('btnGyroSensor');
+        if (btnGyro) btnGyro.classList.toggle('active', sens.enabled);
+
+        if (fHudCompassCtx && !document.documentElement.classList.contains('okto-compact')) {
+          fHudCompassCtx.clearRect(0, 0, 360, 18);
+          var centerC = 180, pxPerDeg = 3.2;
           fHudCompassCtx.font = 'bold 8px monospace';
           fHudCompassCtx.textAlign = 'center';
-          for (var dg = Math.floor(minDeg / 5) * 5; dg <= maxDeg; dg += 5) {
+          for (var dg = Math.floor((liveHdg - 56) / 5) * 5; dg <= liveHdg + 56; dg += 5) {
             var normD = ((dg % 360) + 360) % 360;
             var tx = centerC + (dg - liveHdg) * pxPerDeg;
             var major = normD % 15 === 0;
-            fHudCompassCtx.strokeStyle = major ? 'rgba(0, 229, 255, 0.85)' : 'rgba(148, 163, 184, 0.42)';
-            fHudCompassCtx.beginPath();
-            fHudCompassCtx.moveTo(tx, 22);
-            fHudCompassCtx.lineTo(tx, major ? 12 : 17);
-            fHudCompassCtx.stroke();
+            fHudCompassCtx.strokeStyle = major ? 'rgba(0, 229, 255, 0.85)' : 'rgba(148, 163, 184, 0.4)';
+            fHudCompassCtx.beginPath(); fHudCompassCtx.moveTo(tx, 17); fHudCompassCtx.lineTo(tx, major ? 9 : 13); fHudCompassCtx.stroke();
             if (major) {
               var lbl = normD === 0 ? 'N' : (normD === 90 ? 'E' : (normD === 180 ? 'S' : (normD === 270 ? 'W' : String(normD).padStart(3, '0'))));
               fHudCompassCtx.fillStyle = (normD % 90 === 0) ? '#F5B731' : '#94A3B8';
-              fHudCompassCtx.fillText(lbl, tx, 10);
+              fHudCompassCtx.fillText(lbl, tx, 8);
             }
           }
           fHudCompassCtx.fillStyle = '#00E5FF';
-          fHudCompassCtx.beginPath(); fHudCompassCtx.moveTo(180, 23); fHudCompassCtx.lineTo(176, 17); fHudCompassCtx.lineTo(184, 17); fHudCompassCtx.closePath(); fHudCompassCtx.fill();
+          fHudCompassCtx.beginPath(); fHudCompassCtx.moveTo(180, 18); fHudCompassCtx.lineTo(176, 13); fHudCompassCtx.lineTo(184, 13); fHudCompassCtx.closePath(); fHudCompassCtx.fill();
         }
 
         var horizonEl = document.getElementById('fhudHorizon');
         if (horizonEl) {
-          var bank = (ptrX * 14).toFixed(2);
-          var pitchPx = (-ptrY * 18).toFixed(1);
-          horizonEl.style.transform = 'translate(-50%, calc(-50% + ' + pitchPx + 'px)) rotate(' + bank + 'deg)';
+          horizonEl.style.transform = 'translate(-50%, calc(-50% + ' + (-sens.pitch * 0.9).toFixed(1) + 'px)) rotate(' + (-sens.roll * 0.8).toFixed(2) + 'deg)';
         }
 
         var scY = window.scrollY || 0;
@@ -5145,10 +5490,8 @@
         var altEl = document.getElementById('fhudAltVal');
         var spdTk = document.getElementById('fhudSpdTicks');
         var altTk = document.getElementById('fhudAltTicks');
-        var spdVal = (8.5 + (window._oktoScrollVel || 0) * 0.45 + Math.abs(Math.sin(ts * 0.0012)) * 1.4).toFixed(1);
-        var altVal = String(Math.round(75 + (scY * 0.03) % 60)).padStart(3, '0');
-        if (spdEl) spdEl.textContent = spdVal + ' m/s';
-        if (altEl) altEl.textContent = altVal + ' m';
+        if (spdEl) spdEl.textContent = (8.5 + (window._oktoScrollVel || 0) * 0.45 + Math.abs(Math.sin(ts * 0.0012)) * 1.4).toFixed(1) + ' m/s';
+        if (altEl) altEl.textContent = String(Math.round(75 + (scY * 0.03) % 60)).padStart(3, '0') + ' m';
         if (spdTk) spdTk.style.backgroundPositionY = ((scY * 0.28) % 28).toFixed(1) + 'px';
         if (altTk) altTk.style.backgroundPositionY = ((-scY * 0.22) % 28).toFixed(1) + 'px';
       }
@@ -5453,11 +5796,11 @@
     { code: 'TAB 06 // DISPATCH NEWS', ad: 'OPT-IN REWARDED HUB', title: 'Interactive Guide Hub, Dispatch WebView & Pro Pass',
       desc: 'Pusat panduan modul interaktif + portal rilis web resmi dengan zoom penuh, kontrol BGM, serta Opt-in Rewarded Pro Pass (+60 menit semua modul pro tanpa banner/native ads).',
       bullets: ['✓ Interactive 6-Module Feature Guide dengan animasi langkah', '✓ Rewarded Video sukarela untuk buka +60m OKTO Pro Pass', '✓ Automatic Offline HTML Cache untuk dibaca di lokasi tanpa sinyal'] },
-    { code: 'TAB 07 // GEN-X STUDIO', ad: 'AD SAFE: GROUND', title: 'OKTO Gen-X Studio — 10 Next-Gen Engines',
-      desc: '10 mesin canggih untuk pekerjaan skala proyek besar: Corridor Highway, Vertical 3D Facade, Overlap Heatmap, Smart GCP/ICP Advisor, 3D Rehearsal Player, What-If Optimizer, Auto-Repair 12-Poin, Smart Home RTH, Blackbox Logbook, & Campaign Batch ZIP.',
+    { code: 'TAB 07 // GEN-X STUDIO', ad: 'AD SAFE: GROUND', title: 'OKTO Gen-X Studio — 20 Next-Gen Engines',
+      desc: '20 mesin canggih untuk pekerjaan skala proyek besar: Corridor Highway, Vertical 3D Facade, Overlap Heatmap, Smart GCP/ICP Advisor, 3D Rehearsal Player, What-If Optimizer, Auto-Repair 12-Poin, Smart Home RTH, Blackbox Logbook, & Campaign Batch ZIP.',
       bullets: ['✓ Linear Corridor STA + 3D Building/Dam Facade Grids', '✓ 12-Point Deep Auditor & 1-Click Auto-Repair Mission', '✓ Multi-Block Large-Area Partition & Batch KMZ ZIP'] },
-    { code: 'TAB 08 // PRO 50 TOOLKIT', ad: 'AD SAFE: GROUND', title: '50-in-1 Offline Field, Geodesy, Weather & Business Suite',
-      desc: '50 alat praktis di saku Anda tanpa internet: 10 sensor HP, 10 navigasi/pertanahan (m²/Ha/Are/Tumbak), 10 geodesi/Cut-Fill/RF Fresnel, 10 matahari/Kiblat/Density Altitude, & 10 alat darurat SAR/RAB.',
+    { code: 'TAB 08 // PRO 60 TOOLKIT', ad: 'AD SAFE: GROUND', title: '60-in-1 Offline Field, COGO Survey, Geodesy & Business Suite',
+      desc: '60 alat praktis offline: 10 sensor HP, 10 navigasi/pertanahan (m²/Ha/Are/Tumbak), 10 geodesi/Cut-Fill/RF Fresnel, 10 matahari/Kiblat/Density Altitude, 10 darurat SAR/RAB, & 10 Kalkulator COGO Survey (Bowditch, Kurva Jalan PC-PI-PT, Pemecah Kavling).',
       bullets: ['✓ Cut & Fill Earthwork + Dump Truck Estimator (#27)', '✓ Luas Lahan m²/Are/Tumbak + Pagar + Harga (#18) & RAB (#49)', '✓ Morse SOS Beacon, 3kHz Whistle, Density Altitude & Fresnel RF'] },
     { code: 'TAB 09 // GEOTAG PRO', ad: 'WATERMARK / PRO PASS', title: 'GeoTag Photo & Kavling Pro, Batch EXIF/GPX',
       desc: 'Kamera survei berstempel koordinat lengkap (5 template termasuk WA Share Card), upload Logo PNG perusahaan/tim, Before/After report, Batch multi-foto galeri dan Laporan Ukur Kavling 4–8 sudut.',
@@ -5501,7 +5844,7 @@
     document.getElementById('genxVisibleBadge').textContent = 'Showing ' + shown + ' / ' + cards.length + ' Gen-X Engines';
   };
 
-  // 13. 50-in-1 Field Pro Toolkit Explorer Filter
+  // 13. 60-in-1 Field Pro & COGO Toolkit Explorer Filter
   var currentTkCat = 'ALL';
   window.setToolkitFilter = function(cat) {
     currentTkCat = cat;
@@ -5772,10 +6115,11 @@
   window.updateBaSplit();
   window.selectHudTab(0);
 
-  // === 18. AWWWARDS / FWA V2: BOOT, HOW-TO WIZARD, HUD SCROLL-SPY & FULL MOTION ===
+  // === 18. AWWWARDS / FWA V3: COMPACT WEBVIEW GUARD, HOW-TO + ENCYCLOPEDIA, GYRO & FULL MOTION ===
   var currentHowtoIdx = 0;
   var totalHowtoSteps = 7;
   window.setHowtoStep = function(idx) {
+    window.oktoHaptic(8);
     currentHowtoIdx = Math.max(0, Math.min(totalHowtoSteps - 1, idx));
     var tabs = document.querySelectorAll('#howtoTabs .howto-tab-btn');
     var panels = document.querySelectorAll('#howtoWizard .howto-panel');
@@ -5796,6 +6140,53 @@
   window.nextHowtoStep = function() { window.setHowtoStep(currentHowtoIdx + 1); };
   window.setHowtoStep(0);
 
+  // Complete Feature Encyclopedia Filter
+  var currentFeatCat = 'ALL';
+  window.setFeatureFilter = function(cat) {
+    currentFeatCat = cat;
+    var chips = document.querySelectorAll('#featChips .chip');
+    for (var i = 0; i < chips.length; i++) chips[i].classList.toggle('active', chips[i].getAttribute('data-fcat') === cat);
+    window.filterFeatures();
+  };
+  window.filterFeatures = function() {
+    var inp = document.getElementById('featSearchInput');
+    var q = (inp ? inp.value : '').trim().toLowerCase();
+    var cards = document.querySelectorAll('#featCatalogGrid .feat-card');
+    var shown = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var vis = (currentFeatCat === 'ALL' || cards[i].getAttribute('data-fcat') === currentFeatCat) && (!q || cards[i].textContent.toLowerCase().indexOf(q) !== -1);
+      cards[i].classList.toggle('hidden-feat', !vis);
+      if (vis) shown++;
+    }
+    var b = document.getElementById('featVisibleBadge');
+    if (b) b.textContent = 'Showing ' + shown + ' / ' + cards.length + ' Feature Modules (V.9.18)';
+  };
+  window.filterFeatures();
+
+  // Collapsible BGM Pod (auto-minimized on mobile/WebView to never cover reading area)
+  var bgmPodEl = document.getElementById('bgmPod');
+  var bgmMinBtnEl = document.getElementById('bgmMinBtn');
+  window.toggleBgmMinimize = function(forceState) {
+    if (!bgmPodEl) return;
+    var min = typeof forceState === 'boolean' ? forceState : !bgmPodEl.classList.contains('minimized');
+    bgmPodEl.classList.toggle('minimized', min);
+    if (bgmMinBtnEl) bgmMinBtnEl.textContent = min ? '♫' : '−';
+  };
+  function syncCompactLayout() {
+    var compact = window.innerWidth <= 1023 || window.innerHeight <= 680;
+    document.documentElement.classList.toggle('okto-compact', compact);
+    if (window._oktoBgmUserExpanded !== true) {
+      window.toggleBgmMinimize(window.innerWidth <= 780 || window.innerHeight <= 680);
+    }
+  }
+  if (bgmMinBtnEl) {
+    bgmMinBtnEl.addEventListener('click', function() {
+      window._oktoBgmUserExpanded = true;
+    });
+  }
+  window.addEventListener('resize', syncCompactLayout);
+  syncCompactLayout();
+
   (function initFuturisticLayer() {
     var hasFinePointer = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -5810,9 +6201,7 @@
       if (!curtain || bootExited) return;
       bootExited = true;
       curtain.classList.add('boot-exit');
-      setTimeout(function() {
-        if (curtain && curtain.parentNode) curtain.style.display = 'none';
-      }, 780);
+      setTimeout(function() { if (curtain && curtain.parentNode) curtain.style.display = 'none'; }, 760);
     }
 
     if (curtain) {
@@ -5822,27 +6211,26 @@
         curtain.addEventListener('click', releaseBootCurtain);
         var bootPct = 0;
         var bootMsgs = [
-          'OKTO AVIONICS HUD // CALIBRATING SENSORS',
+          'OKTO AVIONICS HUD // CALIBRATING GYRO',
           'ARMING 39 DJI DRONES & 0\u00b0\u2013360\u00b0 AZIMUTH',
-          'SYNCING 20 GEN-X ENGINES & 50 FIELD TOOLS',
+          'SYNCING 20 GEN-X ENGINES & 60 COGO TOOLS',
           'ALL SYSTEMS NOMINAL // VIPER ESCORT READY'
         ];
         var bootTick = setInterval(function() {
-          bootPct = Math.min(100, bootPct + 14);
+          bootPct = Math.min(100, bootPct + 16);
           if (barFill) barFill.style.width = bootPct + '%';
           if (bootPctEl) bootPctEl.textContent = bootPct + '%';
           var mIdx = Math.min(bootMsgs.length - 1, Math.floor((bootPct / 100) * bootMsgs.length));
           if (bootTitleEl) bootTitleEl.textContent = bootMsgs[mIdx];
           if (bootPct >= 100) {
             clearInterval(bootTick);
-            setTimeout(releaseBootCurtain, 180);
+            setTimeout(releaseBootCurtain, 160);
           }
-        }, 72);
-        setTimeout(releaseBootCurtain, 1300);
-        // Opening supersonic formation flyby right after curtain clears
+        }, 68);
+        setTimeout(releaseBootCurtain, 1180);
         setTimeout(function() {
           if (!document.hidden && window.triggerJetFlyby) window.triggerJetFlyby();
-        }, 2100);
+        }, 1900);
       }
     }
 
@@ -5854,25 +6242,18 @@
       var orig = el.textContent;
       var len = orig.length;
       if (len < 4 || el.children.length > 0) return;
-      var step = 0;
-      var maxSteps = 12;
+      var step = 0, maxSteps = 12;
       var timer = setInterval(function() {
         step++;
         var revealCount = Math.floor((step / maxSteps) * len);
         var out = '';
         for (var i = 0; i < len; i++) {
           var ch = orig[i];
-          if (i < revealCount || ch === ' ' || ch === '/' || ch === '.') {
-            out += ch;
-          } else {
-            out += GLYPHS[(i + step * 3) % GLYPHS.length];
-          }
+          if (i < revealCount || ch === ' ' || ch === '/' || ch === '.') out += ch;
+          else out += GLYPHS[(i + step * 3) % GLYPHS.length];
         }
         el.textContent = out;
-        if (step >= maxSteps) {
-          clearInterval(timer);
-          el.textContent = orig;
-        }
+        if (step >= maxSteps) { clearInterval(timer); el.textContent = orig; }
       }, 28);
     }
 
@@ -5880,7 +6261,7 @@
     for (var sc = 0; sc < secList.length; sc++) {
       var cards = secList[sc].querySelectorAll('.skill-card, .tk-item, .card');
       for (var ci = 0; ci < cards.length; ci++) {
-        cards[ci].style.setProperty('--stagger', ((ci % 10) * 38) + 'ms');
+        cards[ci].style.setProperty('--stagger', ((ci % 10) * 36) + 'ms');
       }
     }
 
@@ -5896,14 +6277,13 @@
       }, { threshold: 0.12 });
       var allSections = document.querySelectorAll('.section');
       for (var si = 0; si < allSections.length; si++) {
-        if (allSections[si].getBoundingClientRect().top > window.innerHeight * 0.9) {
-          titleObs.observe(allSections[si]);
-        }
+        if (allSections[si].getBoundingClientRect().top > window.innerHeight * 0.9) titleObs.observe(allSections[si]);
       }
     }
 
-    // C. Reading Progress Percent Pill + Live Scroll-Spy on TOC
+    // C. Reading Progress Pill + Live Scroll-Spy + Smart Auto-Hide Topbar in Compact WebView
     var pctPill = document.getElementById('readPctPill');
+    var topbarEl = document.querySelector('header.topbar');
     var tocLinks = document.querySelectorAll('.toc-nav a[href^="#sec-"]');
     var spyTargets = [];
     for (var tl = 0; tl < tocLinks.length; tl++) {
@@ -5916,7 +6296,18 @@
 
     function updateScrollEffects() {
       var y = window.scrollY || 0;
-      window._oktoScrollVel = Math.min(28, Math.abs(y - lastScrollY) * 0.55);
+      var dy = y - lastScrollY;
+      window._oktoScrollVel = Math.min(28, Math.abs(dy) * 0.55);
+
+      // On compact / short Android WebView, hide topbar when scrolling down to maximize reading pane
+      if (topbarEl) {
+        if (window.innerHeight <= 680 || document.documentElement.classList.contains('okto-compact')) {
+          if (y > 90 && dy > 6) topbarEl.classList.add('topbar-hidden');
+          else if (dy < -4 || y <= 45) topbarEl.classList.remove('topbar-hidden');
+        } else {
+          topbarEl.classList.remove('topbar-hidden');
+        }
+      }
       lastScrollY = y;
 
       var docH = document.documentElement.scrollHeight - window.innerHeight;
@@ -5926,12 +6317,9 @@
         pctPill.classList.toggle('show', y > 90);
       }
 
-      var activeEntry = null;
-      var markerY = y + 150;
+      var activeEntry = null, markerY = y + 150;
       for (var s = 0; s < spyTargets.length; s++) {
-        if (spyTargets[s].el.offsetTop <= markerY) {
-          activeEntry = spyTargets[s];
-        }
+        if (spyTargets[s].el.offsetTop <= markerY) activeEntry = spyTargets[s];
       }
       for (var s2 = 0; s2 < spyTargets.length; s2++) {
         spyTargets[s2].link.classList.toggle('toc-active', spyTargets[s2] === activeEntry);
@@ -5946,9 +6334,7 @@
     window.setLangMode = function(mode) {
       if (origSetLang) origSetLang(mode);
       if (langFlash && !prefersReduced) {
-        langFlash.classList.remove('sweep');
-        void langFlash.offsetWidth;
-        langFlash.classList.add('sweep');
+        langFlash.classList.remove('sweep'); void langFlash.offsetWidth; langFlash.classList.add('sweep');
       }
       setTimeout(function() {
         moveInkBar(labTabsEl, labInkEl, '.lab-tab-btn.active');
@@ -5956,7 +6342,7 @@
       }, 20);
     };
 
-    // E. Kinetic Morphing Ink Bars (#labInkBar & #hudInkBar)
+    // E. Kinetic Morphing Ink Bars
     var labTabsEl = document.getElementById('labTabs');
     var labInkEl = document.getElementById('labInkBar');
     var hudRailEl = document.getElementById('hudRailBtns');
@@ -5969,9 +6355,7 @@
       activeBtn.classList.add('ink-ready');
       var w = activeBtn.offsetWidth, h = activeBtn.offsetHeight;
       if (w <= 0 || h <= 0) { inkEl.style.opacity = '0'; return; }
-      inkEl.style.opacity = '1';
-      inkEl.style.width = w + 'px';
-      inkEl.style.height = h + 'px';
+      inkEl.style.opacity = '1'; inkEl.style.width = w + 'px'; inkEl.style.height = h + 'px';
       inkEl.style.transform = 'translate3d(' + activeBtn.offsetLeft + 'px, ' + activeBtn.offsetTop + 'px, 0)';
     }
 
@@ -6013,34 +6397,27 @@
         if (window.updateBaSplit) window.updateBaSplit();
       }
       baWrap.addEventListener('pointerdown', function(e) {
-        baDragging = true;
-        baWrap.classList.add('dragging');
+        baDragging = true; baWrap.classList.add('dragging');
         if (baWrap.setPointerCapture) { try { baWrap.setPointerCapture(e.pointerId); } catch (err) {} }
         updateBaFromClientX(e.clientX);
       });
-      baWrap.addEventListener('pointermove', function(e) {
-        if (!baDragging) return;
-        updateBaFromClientX(e.clientX);
-      });
+      baWrap.addEventListener('pointermove', function(e) { if (baDragging) updateBaFromClientX(e.clientX); });
       function endBaDrag() { baDragging = false; baWrap.classList.remove('dragging'); }
       baWrap.addEventListener('pointerup', endBaDrag);
       baWrap.addEventListener('pointercancel', endBaDrag);
     }
 
-    // G. Hall of Fame Interactive Celebration Sparks
+    // G. Hall of Fame Sparks
     var spotBox = document.getElementById('donorSpotlight');
     var sparkLayer = document.getElementById('hallSparkLayer');
     var donorGrid = document.getElementById('donorCards');
     if (spotBox && sparkLayer && donorGrid && !prefersReduced) {
       donorGrid.addEventListener('click', function(e) {
         if (!e.target || !e.target.closest('.donor-card')) return;
-        spotBox.classList.remove('spot-pulse');
-        void spotBox.offsetWidth;
-        spotBox.classList.add('spot-pulse');
+        spotBox.classList.remove('spot-pulse'); void spotBox.offsetWidth; spotBox.classList.add('spot-pulse');
         var colors = ['#F5B731', '#00E5FF', '#22C55E', '#DDD6FE'];
         for (var i = 0; i < 14; i++) {
-          var spEl = document.createElement('span');
-          spEl.className = 'hall-spark';
+          var spEl = document.createElement('span'); spEl.className = 'hall-spark';
           spEl.style.left = (28 + Math.random() * 54) + 'px';
           spEl.style.top = (28 + Math.random() * 44) + 'px';
           var ang = (Math.PI * 2 * i) / 14 + Math.random() * 0.35;
@@ -6049,14 +6426,12 @@
           spEl.style.setProperty('--ty', (Math.sin(ang) * dist).toFixed(1) + 'px');
           spEl.style.background = colors[i % colors.length];
           sparkLayer.appendChild(spEl);
-          (function(node) {
-            setTimeout(function() { if (node.parentNode) node.parentNode.removeChild(node); }, 760);
-          })(spEl);
+          (function(node) { setTimeout(function() { if (node.parentNode) node.parentNode.removeChild(node); }, 760); })(spEl);
         }
       });
     }
 
-    // H. Desktop Avionics Reticle Cursor, Holographic Glow (--mx/--my) & 3D Tilt
+    // H. Desktop Avionics Reticle Cursor & Card Glow
     var cursorDot = document.getElementById('oktoCursorDot');
     var cursorRing = document.getElementById('oktoCursorRing');
     var mouseX = -100, mouseY = -100, ringX = -100, ringY = -100;
@@ -6064,25 +6439,18 @@
 
     if (hasFinePointer && !prefersReduced) {
       document.addEventListener('pointermove', function(e) {
-        mouseX = e.clientX;
-        mouseY = e.clientY;
-        window._oktoPointer.x = mouseX;
-        window._oktoPointer.y = mouseY;
-        window._oktoPointer.active = true;
-        if (cursorDot) {
-          cursorDot.classList.add('active');
-          cursorDot.style.transform = 'translate3d(' + mouseX + 'px, ' + mouseY + 'px, 0)';
-        }
+        mouseX = e.clientX; mouseY = e.clientY;
+        window._oktoPointer.x = mouseX; window._oktoPointer.y = mouseY; window._oktoPointer.active = true;
+        if (cursorDot) { cursorDot.classList.add('active'); cursorDot.style.transform = 'translate3d(' + mouseX + 'px, ' + mouseY + 'px, 0)'; }
         if (cursorRing) {
           cursorRing.classList.add('active');
-          var interactive = e.target && e.target.closest('button, a, select, input, .card, .skill-card, .qr-card-frame, .donor-card, .hero-kpi-card, .howto-tab-link');
+          var interactive = e.target && e.target.closest('button, a, select, input, .card, .skill-card, .qr-card-frame, .donor-card, .hero-kpi-card, .howto-tab-link, .feat-card');
           cursorRing.classList.toggle('locked', !!interactive);
         }
-        var glowCard = e.target && e.target.closest('.card, .skill-card, .hero-kpi-card, .tk-item, .howto-tab-link');
+        var glowCard = e.target && e.target.closest('.card, .skill-card, .hero-kpi-card, .tk-item, .howto-tab-link, .feat-card');
         if (glowCard) {
           var gr = glowCard.getBoundingClientRect();
-          var lx = e.clientX - gr.left;
-          var ly = e.clientY - gr.top;
+          var lx = e.clientX - gr.left, ly = e.clientY - gr.top;
           glowCard.style.setProperty('--mx', lx.toFixed(1) + 'px');
           glowCard.style.setProperty('--my', ly.toFixed(1) + 'px');
           if (glowCard.classList.contains('hero-kpi-card') || glowCard.classList.contains('skill-card')) {
@@ -6095,18 +6463,14 @@
 
       document.addEventListener('pointerout', function(e) {
         var leftCard = e.target && e.target.closest('.hero-kpi-card, .skill-card');
-        if (leftCard && (!e.relatedTarget || !leftCard.contains(e.relatedTarget))) {
-          leftCard.style.transform = '';
-        }
+        if (leftCard && (!e.relatedTarget || !leftCard.contains(e.relatedTarget))) leftCard.style.transform = '';
       });
-
       document.addEventListener('pointerdown', function() { if (cursorRing) cursorRing.classList.add('pressed'); });
       document.addEventListener('pointerup', function() { if (cursorRing) cursorRing.classList.remove('pressed'); });
 
       function tickCursor() {
         if (!document.hidden && cursorRing && window._oktoPointer.active) {
-          ringX += (mouseX - ringX) * 0.22;
-          ringY += (mouseY - ringY) * 0.22;
+          ringX += (mouseX - ringX) * 0.22; ringY += (mouseY - ringY) * 0.22;
           cursorRing.style.transform = 'translate3d(' + ringX.toFixed(1) + 'px, ' + ringY.toFixed(1) + 'px, 0)';
         }
         requestAnimationFrame(tickCursor);
@@ -6114,26 +6478,24 @@
       requestAnimationFrame(tickCursor);
     }
 
-    // Neon Shockwave Ripple on Clicks
+    // Neon Shockwave Ripple
     if (!prefersReduced) {
       document.addEventListener('pointerdown', function(e) {
-        var host = e.target && e.target.closest('.hud-btn, .hero-mode-btn, .lab-tab-btn, .chip, .hud-rail-btn, .donor-card, .howto-tab-btn');
+        var host = e.target && e.target.closest('.hud-btn, .hero-mode-btn, .lab-tab-btn, .chip, .hud-rail-btn, .donor-card, .howto-tab-btn, .tba-gyro-btn');
         if (!host) return;
         host.classList.add('okto-ripple-host');
         var rect = host.getBoundingClientRect();
         var size = Math.max(rect.width, rect.height) * 2.1;
         var ripple = document.createElement('span');
         ripple.className = 'okto-ripple';
-        ripple.style.width = size + 'px';
-        ripple.style.height = size + 'px';
-        ripple.style.left = (e.clientX - rect.left) + 'px';
-        ripple.style.top = (e.clientY - rect.top) + 'px';
+        ripple.style.width = size + 'px'; ripple.style.height = size + 'px';
+        ripple.style.left = (e.clientX - rect.left) + 'px'; ripple.style.top = (e.clientY - rect.top) + 'px';
         host.appendChild(ripple);
         setTimeout(function() { if (ripple.parentNode) ripple.parentNode.removeChild(ripple); }, 620);
       }, { passive: true });
     }
 
-    // I. Interactive Click-to-Ping Radar Rings on #heroMissionCanvas
+    // I. Interactive Click-to-Ping Radar Rings
     window._heroPings = [];
     var heroCanvasNode = document.getElementById('heroMissionCanvas');
     if (heroCanvasNode) {
